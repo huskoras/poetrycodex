@@ -3503,7 +3503,7 @@
     "modern greek": "el", "ancient greek": "grc", "classical greek": "grc", "homeric greek": "grc",
     "byzantine greek": "grc", "french": "fr", "old french": "fro", "middle french": "frm", "occitan": "oc",
     "provençal": "oc", "provencal": "oc", "old occitan": "pro", "german": "de", "middle high german": "gmh",
-    "old high german": "goh", "low german": "nds", "old norse": "non", "icelandic": "is", "danish": "da",
+    "old high german": "goh", "old saxon": "osx", "anglo-norman french": "xno", "anglo-norman": "xno", "low german": "nds", "old norse": "non", "icelandic": "is", "danish": "da",
     "swedish": "sv", "norwegian": "no", "faroese": "fo", "dutch": "nl", "middle dutch": "dum", "flemish": "nl",
     "frisian": "fy", "afrikaans": "af", "italian": "it", "sicilian": "scn", "spanish": "es", "castilian": "es",
     "old spanish": "osp", "portuguese": "pt", "galician": "gl", "galician-portuguese": "roa", "catalan": "ca",
