@@ -1172,8 +1172,11 @@ def main():
         slug = poet_stub["slug"]
         pf = os.path.join(ROOT, "data", "poets", slug + ".json")
         poems = []
+        poet_language = None
         if os.path.exists(pf):
-            poems = json.load(io.open(pf, encoding="utf-8")).get("poems") or []
+            pdata = json.load(io.open(pf, encoding="utf-8"))
+            poems = pdata.get("poems") or []
+            poet_language = pdata.get("language")
         works = works_by_poet.get(slug, [])
         for n, p in enumerate(poems):
             if not p.get("dupOf"):
@@ -1184,7 +1187,7 @@ def main():
         poet = {
             "slug": slug, "name": poet_stub["name"], "dates": poet_stub.get("dates"),
             "category": poet_stub.get("category"), "bio": poet_stub.get("bio") or [],
-            "portrait": poet_stub.get("portrait"),
+            "portrait": poet_stub.get("portrait"), "language": poet_language,
         }
         POET_ROWS.append({"slug": slug, "name": poet["name"], "dates": poet.get("dates")})
         write(os.path.join(ROOT, "poet", slug, "index.html"), poet_page(poet, poems, works))
