@@ -111,7 +111,9 @@ sections (cantos/books/fitts).
   never edit `llms.txt` by hand; change `llms_txt()` in `build_pages.py`.
 - `tools/build_parallel.py` — regenerates `data/parallel.json` (which original faces which
   translation, line by line, for the facing-page view; §4) from `data/parallel-oe.json`.
-- `robots.txt` — allows everything and points to the sitemap. `CNAME` — `poetrycodex.com`.
+- `robots.txt` — allows search engines AND AI assistants' crawlers (owner, 16 Dec 2026: "make the site appear in AIs"; GPTBot, ClaudeBot, Google-Extended etc. were blocked before) and blocks only SEO-tool and bulk scrapers; points to the sitemap. `CNAME` — `poetrycodex.com`.
+- IndexNow (Bing, which also feeds ChatGPT search, Copilot and DuckDuckGo; Yandex): key file `1dbcd8556ca3a8a6560514858a13f04c.txt` at the root (uploaded by sync_r2.py), `tools/indexnow.py`; publish.sh submits every page that changed since the last push. `--all` submits the whole sitemap once.
+- Structured data: `index.html` has WebSite + Organization JSON-LD; work pages give the original's language for untranslated works (`work_lang` in build_pages.py); poet pages carry a description.
 - `poets/*.jpg` — portrait/illustration images (unrelated to `data/poets/`; note the
   singular/plural difference — this is the images folder, `data/poets/` is poem data).
   New portraits are shrunk with `python tools/shrink_portraits.py` (640 px wide, JPEG

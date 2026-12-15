@@ -584,6 +584,12 @@ def poem_page(poet, poems, n, p):
                  image=share_image(poet), ld=ld)
 
 
+def work_lang(w, poet):
+    """The language of a work's text for schema.org: the original's for an untranslated work
+    (Heliand, Raoul de Cambrai), English for a translation."""
+    return text_lang(poet.get("category"), w.get("translator"), w.get("language") or poet.get("language"))
+
+
 def work_meta(w):
     """The short line a poet page shows after a work's title: who translated it, or what it is."""
     if (w.get("translator") or "").strip():
@@ -661,6 +667,10 @@ def poet_page(poet, poem_list, works):
         desc = f"{name}: {what} in the Poetry Codex archive."
     canonical = f"{SITE}/poet/{slug}/"
     who = dict(person(name, slug))
+    if bio:
+        who["description"] = desc[:300]
+    if poet.get("dates"):
+        who["disambiguatingDescription"] = f"{poet.get('category') or 'Poet'} poet, {poet['dates']}"
     if poet.get("portrait"):
         who["image"] = share_image(poet)
     ld = ld_json({"@type": "ProfilePage", "url": canonical, "mainEntity": who},
@@ -761,7 +771,7 @@ def work_page(w, poet, grouped, others=()):
     canonical = f"{SITE}/work/{slug}/"
     ld = ld_json(
         creative_work(w["title"], canonical, person(w["author"], w["authorSlug"]),
-                      w.get("translator"), "en"),
+                      w.get("translator"), work_lang(w, poet)),
         breadcrumbs((w["author"], f"{SITE}/poet/{w['authorSlug']}/"), (w["title"], None)))
     return shell(work_title(w, grouped), description, canonical, body,
                  image=share_image(poet), ld=ld)
@@ -802,7 +812,7 @@ def section_page(w, poet, grouped, i, others=()):
     work_url = f"{SITE}/work/{slug}/"
     ld = ld_json(
         creative_work(s["title"], canonical, person(w["author"], w["authorSlug"]),
-                      w.get("translator"), "en", position=i + 1,
+                      w.get("translator"), work_lang(w, poet), position=i + 1,
                       isPartOf={"@type": "CreativeWork", "name": w["title"], "url": work_url}),
         breadcrumbs((w["author"], f"{SITE}/poet/{w['authorSlug']}/"), (w["title"], work_url),
                     (s["title"], None)))

@@ -1,19 +1,15 @@
-# Search engines (Google, Bing, DuckDuckGo, Yandex ...) are welcome: they bring readers.
+# Poetry Codex: every text here is in the public domain, and the editors want readers to find it,
+# whether through a search engine or an AI assistant.
+
+# Search engines (Google, Bing, DuckDuckGo, Yandex ...) and AI assistants are welcome.
+# Since 16 Dec 2026 this includes the crawlers of ChatGPT, Claude, Gemini, Perplexity,
+# Apple and Meta, so that the archive can be found and cited in AI answers.
 User-agent: *
 Allow: /
 Crawl-delay: 2
 
-# AI training crawlers and SEO-tool scrapers: no use to readers, many thousands of reads.
-User-agent: GPTBot
-User-agent: CCBot
-User-agent: ClaudeBot
-User-agent: anthropic-ai
-User-agent: Google-Extended
-User-agent: Applebot-Extended
+# SEO-tool scrapers and bulk scrapers bring no readers, only many thousands of reads.
 User-agent: Bytespider
-User-agent: meta-externalagent
-User-agent: FacebookBot
-User-agent: cohere-ai
 User-agent: Diffbot
 User-agent: Omgilibot
 User-agent: ImagesiftBot
