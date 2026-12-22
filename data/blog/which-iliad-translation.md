@@ -6,13 +6,26 @@ author: "The Poetry Codex editors"
 slug: which-iliad-translation
 ---
 
-*In brief: the Poetry Codex holds ten complete English Iliads spanning more than three centuries, and this guide explains what each one is like, who it suits, and where we suggest you begin.*
+*In brief: for a first reading, choose A. T. Murray's prose (1924), which is accurate, readable and tied to the line numbers of the Greek. If you want speed and everyday English, read Samuel Butler (1898). For a great English poem, read Alexander Pope (1715–1720), who is much freer with Homer.*
+
+## The ten versions at a glance
+
+- **[Murray](https://poetrycodex.com/work/iliad-murray/) (1924), prose:** a first reading, essays and study.
+- **[Butler](https://poetrycodex.com/work/iliad-butler/) (1898), prose:** reading straight through for the story.
+- **[Lang, Leaf and Myers](https://poetrycodex.com/work/iliad-lang-leaf-myers/) (1911), prose:** close accuracy in a grave, Biblical style.
+- **[Buckley](https://poetrycodex.com/work/iliad-buckley/) (1873 printing), prose:** checking your own reading of the Greek.
+- **[Pope](https://poetrycodex.com/work/iliad-pope/) (1715–1720), heroic couplets:** English poetry and the eighteenth century.
+- **[Chapman](https://poetrycodex.com/work/iliad-chapman/) (1611), rhymed fourteeners:** the Homer of Keats's sonnet; a second or third Iliad.
+- **[Cowper](https://poetrycodex.com/work/iliad-cowper/) (1791), blank verse:** verse closer to the Greek than Pope's.
+- **[Derby](https://poetrycodex.com/work/iliad-derby/) (1864), blank verse:** a verse Iliad that moves easily.
+- **[Way](https://poetrycodex.com/work/iliad-way/) (1886–88), long rhymed couplets:** a galloping rhythm, if you can enjoy the archaic diction.
+- **[Hobbes](https://poetrycodex.com/work/iliad-hobbes/) (1676), rhymed quatrains:** readers curious about Hobbes or his century.
 
 ## Ten Iliads, one poem
 
 Homer's [Iliad](https://poetrycodex.com/guide/iliad/) opens with a single Greek word, *mēnin*, "wrath", and every translator since the Renaissance has had to decide how to carry that word, and the 15,700 lines that follow, into English. The choices they made tell you as much about English poetry as about Homer.
 
-The Poetry Codex holds ten of these versions, all in the public domain, all complete. Some are great English poems in their own right. Some are plain working translations, made to help readers follow the Greek. None is the "right" one. The best translation is the one that suits what you want from the poem.
+The Poetry Codex holds ten of these versions, all in the public domain. All ten cover the whole poem, though our text of Hobbes has gaps where the source copy is damaged. Some are great English poems in their own right. Some are plain working translations, made to help readers follow the Greek. None is the "right" one. The best translation is the one that suits what you want from the poem.
 
 Below we take them in order of publication, with the opening lines of Book 1 from each, so you can hear the difference for yourself.
 
@@ -29,7 +42,7 @@ Read Chapman for the sake of [John Keats](https://poetrycodex.com/poet/keats/), 
 
 ### Thomas Hobbes (1676)
 
-[Hobbes's Iliad](https://poetrycodex.com/work/iliad-hobbes/) is a curiosity worth knowing. The philosopher of *Leviathan* published it in his late eighties, in rhymed quatrains of pentameter. It is brisk, compressed and often flat, and our text keeps the 1676 spelling.
+[Hobbes's Iliad](https://poetrycodex.com/work/iliad-hobbes/) is a curiosity worth knowing. The philosopher of *Leviathan* published it in his late eighties, in rhymed quatrains of pentameter. It is brisk, compressed and often flat, and our text keeps the 1676 spelling. It comes from a copy with four lost pages and some illegible letters, and the gaps are marked.
 
 > O Goddess, sing what woe the discontent
 > Of Thetis Son brought to the Greeks; what Souls

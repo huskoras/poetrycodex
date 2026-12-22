@@ -24,17 +24,17 @@ You do not need to read in order. Start with whatever calls to you.
 
 ## Greece and Rome
 
-**[The Iliad](https://poetrycodex.com/guide/iliad/).** [Homer's](https://poetrycodex.com/poet/homer/) poem of the wrath of Achilles in the tenth year at Troy: the foundation of Western literature and still its most searching poem about war. Read [A. T. Murray's Loeb prose](https://poetrycodex.com/work/iliad-murray/) (1924); our companion article, "Which Translation of the Iliad Should You Read?", compares all ten versions we hold.
+**[The Iliad](https://poetrycodex.com/guide/iliad/).** [Homer's](https://poetrycodex.com/poet/homer/) poem of the wrath of Achilles in the tenth year at Troy: the foundation of Western literature and still its most searching poem about war. Read [A. T. Murray's Loeb prose](https://poetrycodex.com/work/iliad-murray/) (1924); our companion article, [Which Translation of the Iliad Should You Read?](https://poetrycodex.com/blog/which-iliad-translation/), compares all ten versions we hold.
 
-**[The Odyssey](https://poetrycodex.com/guide/odyssey/).** The poem of return: Odysseus' ten-year journey home, and his wife Penelope's long wait. Monsters, disguises and a great homecoming. Read [Murray's Loeb prose](https://poetrycodex.com/work/odyssey-murray/) (1919).
+**[The Odyssey](https://poetrycodex.com/guide/odyssey/).** The poem of return: Odysseus' ten-year journey home, and his wife Penelope's long wait. Monsters, disguises and a great homecoming. Read [Murray's Loeb prose](https://poetrycodex.com/work/odyssey-murray/) (1919), or see [our comparison of nine Odysseys](https://poetrycodex.com/blog/which-odyssey-translation/) for quicker prose and for verse.
 
 **[Theogony](https://poetrycodex.com/guide/theogony/).** Not a heroic epic but its close cousin: [Hesiod's](https://poetrycodex.com/poet/hesiod/) hexameter poem, probably of around 700 BC, on the birth of the gods and Zeus' rise to power. It is the best map of the Greek gods behind every other poem here. Read [Hugh G. Evelyn-White's Loeb prose](https://poetrycodex.com/work/theogony-evelyn-white/) (1914).
 
 **[The Argonautica](https://poetrycodex.com/guide/argonautica/).** [Apollonius of Rhodes](https://poetrycodex.com/poet/apollonius-rhodius/) retold Jason's quest for the Golden Fleece in third-century BC Alexandria. Its portrait of Medea in love shaped Virgil's Dido. Read [Arthur S. Way's rhymed verse](https://poetrycodex.com/work/argonautica-way/) (1901).
 
-**[The Aeneid](https://poetrycodex.com/guide/aeneid/).** [Virgil's](https://poetrycodex.com/poet/virgil/) epic of the Trojan exile who founds the Roman people, and of everything his mission costs him and others. The model for nearly every later European epic. Read [J. W. Mackail's prose](https://poetrycodex.com/work/aeneid-mackail/) (1885).
+**[The Aeneid](https://poetrycodex.com/guide/aeneid/).** [Virgil's](https://poetrycodex.com/poet/virgil/) epic of the Trojan exile who founds the Roman people, and of everything his mission costs him and others. The model for nearly every later European epic. Read [J. W. Mackail's prose](https://poetrycodex.com/work/aeneid-mackail/) (1885); [our Aeneid guide](https://poetrycodex.com/blog/which-aeneid-translation/) sets it beside Dryden and others.
 
-**[Metamorphoses](https://poetrycodex.com/guide/metamorphoses/).** [Ovid's](https://poetrycodex.com/poet/ovid/) fifteen books of some 250 myths of transformation, witty, cruel and beautiful, the source book of Western art. Read [Brookes More's blank verse](https://poetrycodex.com/work/metamorphoses-more/) (1922).
+**[Metamorphoses](https://poetrycodex.com/guide/metamorphoses/).** [Ovid's](https://poetrycodex.com/poet/ovid/) fifteen books of some 250 myths of transformation, witty, cruel and beautiful, the source book of Western art. Read [Brookes More's blank verse](https://poetrycodex.com/work/metamorphoses-more/) (1922); [our Ovid guide](https://poetrycodex.com/blog/which-metamorphoses-translation/) compares it with Golding, Howard and Riley.
 
 **[The Pharsalia](https://poetrycodex.com/guide/pharsalia/).** [Lucan's](https://poetrycodex.com/poet/lucan/) furious, unfinished epic of the civil war between Caesar and Pompey, written under Nero: an anti-Aeneid without gods. Read [J. D. Duff's Loeb prose](https://poetrycodex.com/work/pharsalia-duff/) (1928).
 
@@ -52,7 +52,7 @@ You do not need to read in order. Start with whatever calls to you.
 
 ## Medieval and Northern Europe
 
-**[Beowulf](https://poetrycodex.com/guide/beowulf/).** The great Old English poem of a hero who fights Grendel, Grendel's mother and, in old age, a dragon: heroic and elegiac at once. Read [Francis Barton Gummere's alliterative verse](https://poetrycodex.com/work/beowulf/) (1910).
+**[Beowulf](https://poetrycodex.com/guide/beowulf/).** The great Old English poem of a hero who fights Grendel, Grendel's mother and, in old age, a dragon: heroic and elegiac at once. Read [Francis Barton Gummere's alliterative verse](https://poetrycodex.com/work/beowulf/) (1910); [our Beowulf guide](https://poetrycodex.com/blog/which-beowulf-translation/) compares four versions and suggests one in prose.
 
 **[The Poetic Edda](https://poetrycodex.com/guide/poetic-edda/).** The Old Norse lays of the gods and the Völsung heroes, from the creation of the world to Ragnarök. Read [Henry Adams Bellows's verse](https://poetrycodex.com/work/poetic-edda-bellows/) (1923).
 
@@ -66,11 +66,11 @@ You do not need to read in order. Start with whatever calls to you.
 
 **[The Lay of Igor's Campaign](https://poetrycodex.com/guide/igor-tale/).** The only surviving epic of Kievan Rus': Prince Igor's failed raid of 1185 and his wife Yaroslavna's lament. Short and haunting. Read [Leonard A. Magnus's prose](https://poetrycodex.com/work/lay-of-igor-magnus/) (1915).
 
-**[The Divine Comedy](https://poetrycodex.com/guide/divine-comedy/).** [Dante's](https://poetrycodex.com/poet/dante/) journey through Hell, Purgatory and Paradise in a hundred cantos, the summit of medieval poetry. Read [Longfellow's line-by-line translation](https://poetrycodex.com/work/divine-comedy-longfellow/) (1867).
+**[The Divine Comedy](https://poetrycodex.com/guide/divine-comedy/).** [Dante's](https://poetrycodex.com/poet/dante/) journey through Hell, Purgatory and Paradise in a hundred cantos, the summit of medieval poetry. Read [Longfellow's line-by-line translation](https://poetrycodex.com/work/divine-comedy-longfellow/) (1867); [our Dante guide](https://poetrycodex.com/blog/which-dante-translation/) covers the prose and rhymed versions.
 
 **[Sir Gawain and the Green Knight](https://poetrycodex.com/guide/sir-gawain/).** A Christmas beheading game and a test of a knight's honesty: the most elegant romance in Middle English. Read [Jessie L. Weston's verse](https://poetrycodex.com/work/sir-gawain-weston-verse/) (1912).
 
-**[The Kalevala](https://poetrycodex.com/guide/kalevala/).** Compiled by Elias Lönnrot in the nineteenth century from far older Finnish and Karelian songs: the sage Väinämöinen, the magic Sampo and the doomed Kullervo. Read [W. F. Kirby's version in the original metre](https://poetrycodex.com/work/kalevala-kirby/) (1907).
+**[The Kalevala](https://poetrycodex.com/guide/kalevala/).** Compiled by Elias Lönnrot in the nineteenth century from far older Finnish and Karelian songs: the sage Väinämöinen, the magic Sampo and the doomed Kullervo. Read [W. F. Kirby's version in the original metre](https://poetrycodex.com/work/kalevala-kirby/) (1907); [Crawford or Kirby?](https://poetrycodex.com/blog/kalevala-crawford-or-kirby/) explains why.
 
 ## The Renaissance
 
@@ -84,7 +84,7 @@ You do not need to read in order. Start with whatever calls to you.
 
 ## English long poems
 
-**[Paradise Lost](https://poetrycodex.com/guide/paradise-lost/).** [Milton's](https://poetrycodex.com/poet/milton/) epic of the Fall, with a Satan who has fascinated readers ever since: the greatest long poem in English. Read [the original text](https://poetrycodex.com/work/paradise-lost/), aloud if you can.
+**[Paradise Lost](https://poetrycodex.com/guide/paradise-lost/).** [Milton's](https://poetrycodex.com/poet/milton/) epic of the Fall, with a Satan who has fascinated readers ever since: the greatest long poem in English. Read [the original text](https://poetrycodex.com/work/paradise-lost/), aloud if you can, with [our beginner's guide](https://poetrycodex.com/blog/how-to-read-paradise-lost/) if it is your first time.
 
 **[The Prelude](https://poetrycodex.com/guide/the-prelude/).** [Wordsworth](https://poetrycodex.com/poet/wordsworth/) turned epic inward, making the growth of his own mind the subject of a long blank-verse poem. Read [the 1850 text](https://poetrycodex.com/work/the-prelude/).
 

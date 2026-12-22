@@ -6,17 +6,24 @@ author: "The Poetry Codex editors"
 slug: which-plato-translation
 ---
 
-*In brief: the Poetry Codex holds two families of Plato translation. Benjamin Jowett's covers most of the dialogues and is the most graceful to read. The Loeb translations by H. N. Fowler, W. R. M. Lamb and R. G. Bury are closer to the Greek and better for study. Read Jowett for pleasure and the Loeb versions when the exact words matter.*
+*In brief: for a first reading, choose Benjamin Jowett (third edition, 1892), who is the most graceful to read and covers most of the dialogues. When the exact words matter, use the Loeb translations by H. N. Fowler, W. R. M. Lamb and R. G. Bury (1914–1929), which stay closer to the Greek.*
+
+## The translators at a glance
+
+- **Jowett (1892):** a first reading, and the [Republic](https://poetrycodex.com/work/plato-republic-jowett/), which the site has only in his version.
+- **Fowler (1914–1926):** studying the trial and death of Socrates, beginning with the [Apology](https://poetrycodex.com/work/plato-apology-fowler/).
+- **Lamb (1924–1927):** studying the [Meno](https://poetrycodex.com/work/plato-meno-lamb/), [Gorgias](https://poetrycodex.com/work/plato-gorgias-lamb/) or [Symposium](https://poetrycodex.com/work/plato-symposium-lamb/).
+- **Bury (1926–1929):** studying the [Laws](https://poetrycodex.com/work/plato-laws-bury/), the [Timaeus](https://poetrycodex.com/work/plato-timaeus-bury/) or the [Letters](https://poetrycodex.com/work/plato-letters-bury/).
 
 ## The two families
 
-**Benjamin Jowett** (1817–1893), Master of Balliol College and Regius Professor of Greek at Oxford, published *The Dialogues of Plato* in 1871, and revised it twice. The site uses his third edition of 1892. For more than half a century it was the English Plato, and its prose was admired as English writing in its own right. Its weakness is the other side of that strength: Jowett makes Plato sound like a cultivated Victorian, and where the Greek is blunt or awkward he sometimes smooths it or explains it as he goes.
+**Benjamin Jowett** (1817–1893), Master of Balliol College and Regius Professor of Greek at Oxford, published *The Dialogues of Plato* in 1871, and revised it twice. The site uses his third edition of 1892, except for the *Sophist* and *Parmenides*, which are given from the 1871 text. For more than half a century it was the English Plato, and its prose was admired as English writing in its own right. Its weakness is the other side of that strength: Jowett makes Plato sound like a cultivated Victorian, and where the Greek is blunt or awkward he sometimes smooths it or explains it as he goes.
 
 **The Loeb Classical Library**, which began publishing in 1912, prints the Greek on the left-hand page and an English translation on the right. Its translators were writing for readers who might glance across at the original, so they stay close to it. Three of them are on the site:
 
 - **Harold North Fowler**, who translated the dialogues of Socrates' trial and death in 1914 and several later dialogues in the 1920s.
-- **W. R. M. Lamb**, who translated the *Meno*, *Protagoras*, *Gorgias* and *Symposium* in 1924–25.
-- **R. G. Bury**, who translated the *Laws* (1926) and the *Letters* (1929).
+- **W. R. M. Lamb**, who translated the *Meno*, *Protagoras*, *Gorgias* and *Symposium* in 1924–25, and several shorter dialogues between 1924 and 1927.
+- **R. G. Bury**, who translated the *Laws* (1926), and the *Timaeus*, *Critias*, *Menexenus* and *Letters* (1929).
 
 Paul Shorey's Loeb *Republic* (1930–35) is not on the site, so for the *Republic* the version here is **[Jowett's](https://poetrycodex.com/work/plato-republic-jowett/)**. ([Study guide](https://poetrycodex.com/guide/plato-republic/))
 
@@ -42,13 +49,13 @@ The two begin almost word for word alike. The difference comes a sentence later.
 
 ## What the site holds
 
-**Jowett** is on the site for the [Apology](https://poetrycodex.com/work/plato-apology-jowett/), [Crito](https://poetrycodex.com/work/plato-crito-jowett/), [Euthyphro](https://poetrycodex.com/work/plato-euthyphro-jowett/), [Phaedo](https://poetrycodex.com/work/plato-phaedo-jowett/), [Republic](https://poetrycodex.com/work/plato-republic-jowett/), [Symposium](https://poetrycodex.com/work/plato-symposium-jowett/), [Phaedrus](https://poetrycodex.com/work/plato-phaedrus-jowett/), [Meno](https://poetrycodex.com/work/plato-meno-jowett/), [Protagoras](https://poetrycodex.com/work/plato-protagoras-jowett/), [Gorgias](https://poetrycodex.com/work/plato-gorgias-jowett/), [Theaetetus](https://poetrycodex.com/work/plato-theaetetus-jowett/), [Timaeus](https://poetrycodex.com/work/plato-timaeus-jowett/), [Laws](https://poetrycodex.com/work/plato-laws-jowett/) and eleven more, including the [Ion](https://poetrycodex.com/work/plato-ion-jowett/), on poets and inspiration.
+**Jowett** is on the site for the [Apology](https://poetrycodex.com/work/plato-apology-jowett/), [Crito](https://poetrycodex.com/work/plato-crito-jowett/), [Euthyphro](https://poetrycodex.com/work/plato-euthyphro-jowett/), [Phaedo](https://poetrycodex.com/work/plato-phaedo-jowett/), [Republic](https://poetrycodex.com/work/plato-republic-jowett/), [Symposium](https://poetrycodex.com/work/plato-symposium-jowett/), [Phaedrus](https://poetrycodex.com/work/plato-phaedrus-jowett/), [Meno](https://poetrycodex.com/work/plato-meno-jowett/), [Protagoras](https://poetrycodex.com/work/plato-protagoras-jowett/), [Gorgias](https://poetrycodex.com/work/plato-gorgias-jowett/), [Theaetetus](https://poetrycodex.com/work/plato-theaetetus-jowett/), [Timaeus](https://poetrycodex.com/work/plato-timaeus-jowett/), [Laws](https://poetrycodex.com/work/plato-laws-jowett/) and twelve more, including the [Ion](https://poetrycodex.com/work/plato-ion-jowett/), on poets and inspiration.
 
 **The Loeb translators** are on the site for these dialogues:
 
-- **Fowler:** [Euthyphro](https://poetrycodex.com/work/plato-euthyphro-fowler/), [Apology](https://poetrycodex.com/work/plato-apology-fowler/), [Crito](https://poetrycodex.com/work/plato-crito-fowler/), [Phaedo](https://poetrycodex.com/work/plato-phaedo-fowler/), [Phaedrus](https://poetrycodex.com/work/plato-phaedrus-fowler/), [Sophist](https://poetrycodex.com/work/plato-sophist-fowler/), [Statesman](https://poetrycodex.com/work/plato-statesman-fowler/), [Parmenides](https://poetrycodex.com/work/plato-parmenides-fowler/) and [Hippias Major](https://poetrycodex.com/work/plato-hippias-major-fowler/).
-- **Lamb:** [Meno](https://poetrycodex.com/work/plato-meno-lamb/), [Protagoras](https://poetrycodex.com/work/plato-protagoras-lamb/), [Gorgias](https://poetrycodex.com/work/plato-gorgias-lamb/), [Symposium](https://poetrycodex.com/work/plato-symposium-lamb/), [Alcibiades II](https://poetrycodex.com/work/plato-alcibiades-2-lamb/) and [Epinomis](https://poetrycodex.com/work/plato-epinomis-lamb/).
-- **Bury:** [Laws](https://poetrycodex.com/work/plato-laws-bury/) and [Letters](https://poetrycodex.com/work/plato-letters-bury/).
+- **Fowler:** [Euthyphro](https://poetrycodex.com/work/plato-euthyphro-fowler/), [Apology](https://poetrycodex.com/work/plato-apology-fowler/), [Crito](https://poetrycodex.com/work/plato-crito-fowler/), [Phaedo](https://poetrycodex.com/work/plato-phaedo-fowler/), [Phaedrus](https://poetrycodex.com/work/plato-phaedrus-fowler/), [Sophist](https://poetrycodex.com/work/plato-sophist-fowler/), [Statesman](https://poetrycodex.com/work/plato-statesman-fowler/), [Parmenides](https://poetrycodex.com/work/plato-parmenides-fowler/), [Theaetetus](https://poetrycodex.com/work/plato-theaetetus-fowler/), [Philebus](https://poetrycodex.com/work/plato-philebus-fowler/), [Cratylus](https://poetrycodex.com/work/plato-cratylus-fowler/), [Hippias Major](https://poetrycodex.com/work/plato-hippias-major-fowler/) and [Hippias Minor](https://poetrycodex.com/work/plato-hippias-minor-fowler/).
+- **Lamb:** [Meno](https://poetrycodex.com/work/plato-meno-lamb/), [Protagoras](https://poetrycodex.com/work/plato-protagoras-lamb/), [Gorgias](https://poetrycodex.com/work/plato-gorgias-lamb/), [Symposium](https://poetrycodex.com/work/plato-symposium-lamb/), [Euthydemus](https://poetrycodex.com/work/plato-euthydemus-lamb/), [Laches](https://poetrycodex.com/work/plato-laches-lamb/), [Charmides](https://poetrycodex.com/work/plato-charmides-lamb/), [Ion](https://poetrycodex.com/work/plato-ion-lamb/), [Lovers](https://poetrycodex.com/work/plato-lovers-lamb/), [Alcibiades II](https://poetrycodex.com/work/plato-alcibiades-2-lamb/) and [Epinomis](https://poetrycodex.com/work/plato-epinomis-lamb/).
+- **Bury:** [Laws](https://poetrycodex.com/work/plato-laws-bury/), [Timaeus](https://poetrycodex.com/work/plato-timaeus-bury/), [Critias](https://poetrycodex.com/work/plato-critias-bury/), [Menexenus](https://poetrycodex.com/work/plato-menexenus-bury/) and [Letters](https://poetrycodex.com/work/plato-letters-bury/).
 
 Several of these, the *Alcibiades II*, the *Epinomis*, the *Hippias Major* and most of the *Letters*, are works whose authorship by Plato has long been doubted.
 

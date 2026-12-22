@@ -6,7 +6,19 @@ author: "The Poetry Codex editors"
 slug: which-odyssey-translation
 ---
 
-*In brief: the Poetry Codex holds nine complete English Odysseys. For a first reading, Butler's plain prose or Butcher and Lang's are the quickest way into the story. For poetry, read Pope or Chapman. For close study, use Murray, and for the sound of Homer's hexameter, try Cotterill.*
+*In brief: for a first reading, choose Samuel Butler's plain prose (1900), or Butcher and Lang (1879) if you prefer an older, more formal English. For close study, use A. T. Murray (1919). For poetry, read Pope or Chapman.*
+
+## The nine versions at a glance
+
+- **[Butler](https://poetrycodex.com/work/odyssey-butler/) (1900), prose:** a quick first reading; uses the Latin names, such as Ulysses.
+- **[Butcher and Lang](https://poetrycodex.com/work/odyssey-butcher-lang/) (1879), prose:** a first reading in accurate, archaic English.
+- **[Murray](https://poetrycodex.com/work/odyssey-murray/) (1919), prose:** study, or reading beside the Greek.
+- **[Pope, with Broome and Fenton](https://poetrycodex.com/work/odyssey-pope/) (1725–26), heroic couplets:** English poetry of the Augustan age.
+- **[Chapman](https://poetrycodex.com/work/odyssey-chapman/) (1614–15), rhymed couplets:** energy, and reading aloud.
+- **[Cowper](https://poetrycodex.com/work/odyssey-cowper/) (1791), blank verse:** more literal than Pope, though often slow.
+- **[Morris](https://poetrycodex.com/work/odyssey-morris/) (1887), long rhymed lines:** a deliberately old, Germanic English.
+- **[Way](https://poetrycodex.com/work/odyssey-way/) (1904), long rhymed couplets:** a ballad swing.
+- **[Cotterill](https://poetrycodex.com/work/odyssey-cotterill/) (1911), hexameters:** the metre of Homer's own verse.
 
 ## One opening, nine ways
 
