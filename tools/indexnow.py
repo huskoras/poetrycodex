@@ -6,7 +6,7 @@ The key below is public by design: the file /<KEY>.txt on the site proves the si
 
 usage (from the repository root, after a publish, when the pages are live):
     python tools/indexnow.py --changed <old-commit> [<new-commit>]
-        every static page (poem/, poet/, work/, guide/, blog/) added or changed between the two commits
+        every static page (poem/, poet/, work/, guide/, blog/, eras/, about/, glossary/) added or changed between the two commits
     python tools/indexnow.py --all
         every URL in the live sitemaps (a one-time first submission; the engines may take weeks)
     python tools/indexnow.py --dry-run ...   list what would be sent, send nothing
@@ -20,7 +20,7 @@ ENDPOINT = "https://api.indexnow.org/indexnow"
 BATCH = 10000          # the protocol's maximum per request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = "PoetryCodex-IndexNow/1.0"
-PAGE_DIRS = ("poem/", "poet/", "work/", "guide/", "blog/")
+PAGE_DIRS = ("poem/", "poet/", "work/", "guide/", "blog/", "eras/", "about/", "glossary/")
 
 
 def changed_urls(old, new="HEAD"):

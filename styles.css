@@ -418,6 +418,11 @@ a.az.active { background: var(--accent); border-color: var(--accent); color: var
 .poem-links a:hover { color: var(--accent); padding-left: .7rem; }
 .poem-links .pl-title { font-family: var(--serif); font-size: 1.25rem; color: inherit; }
 .poem-links .pl-sub { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-weight: 600; white-space: nowrap; }
+/* The blog's index: under each title a sentence or two, set as text, not as a label. */
+.poem-links a[href^="/blog/"] { display: block; }
+.poem-links a[href^="/blog/"] .pl-title { display: block; }
+.poem-links a[href^="/blog/"] .pl-sub { display: block; margin-top: .25rem; white-space: normal; text-transform: none; letter-spacing: 0;
+  font-size: .92rem; font-weight: 400; line-height: 1.55; color: var(--ink-soft); }
 /* An era page's poets and first poems: the same list, tighter, in two columns on a wide screen. */
 .era-lists { margin-top: 1.4rem; }
 .era-lists + .era-lists { margin-top: 2.2rem; }
@@ -566,15 +571,19 @@ a.az.active { background: var(--accent); border-color: var(--accent); color: var
   text-align: right; text-indent: 0; font-family: var(--sans); font-size: .62rem; font-weight: 600;
   font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; word-spacing: 0;
   line-height: calc(1.2rem * var(--ts) * (1.85 + var(--lh-d))); /* the poem's own line, so the number sits on its first row */ color: var(--faint); }
-/* On a phone a slightly smaller face and a narrower margin let more of each line fit;
+/* On a phone a slightly smaller face (17px; down to 15px on the narrowest) and a narrower margin let more of each line fit;
    the lines that still wrap get the hanging indent. Justified prose would open wide
    gaps in so narrow a column, so prose sets ragged-right there. */
 @media (max-width: 560px) {
-  .poem-text { font-size: calc(.95rem * var(--ts)); padding-left: .75rem; border-left-width: 2px; }
-  .poem-text.is-prose { font-size: calc(1.02rem * var(--ts)); text-align: left; }
+  :root { --phone-fs: clamp(.95rem, 4.1vw, 1rem); }   /* larger than that and pentameters break */
+  .poem-text { font-size: calc(var(--phone-fs) * var(--ts)); padding-left: .75rem; border-left-width: 2px; }
+  .poem-text.is-prose { font-size: calc(1.0625rem * var(--ts)); text-align: left; }
+  /* A pentameter needs all the width there is: verse runs a little into the page's side margins. */
+  .detail .poem-text:not(.is-prose, .pair-text) { padding-left: .5rem; margin-left: -.5rem; margin-right: -.5rem; }
+  .detail .poem-text:is(.numbered, .lp-on):not(.is-prose, .pair-text) { margin-right: -.9rem; }
   .poem-text.numbered { padding-right: 2.1rem; }
   .poem-text.numbered .ln[data-n]::after { right: -2.1rem; width: 1.8rem;
-    line-height: calc(.95rem * var(--ts) * (1.85 + var(--lh-d))); /* the phone's line, so the number sits on its first row */ }
+    line-height: calc(var(--phone-fs) * var(--ts) * (1.85 + var(--lh-d))); /* the phone's line, so the number sits on its first row */ }
 }
 
 /* ============ FACING PAGES: the original beside its translation (facingHTML in app.js) ============
@@ -647,7 +656,7 @@ a.az.active { background: var(--accent); border-color: var(--accent); color: var
   .fx-t p { text-align: left; }
 }
 @media screen and (max-width: 560px) {
-  .fx { --fx-fs: calc(.95rem * var(--ts)); padding-left: 1.8rem; }
+  .fx { --fx-fs: calc(var(--phone-fs) * var(--ts)); padding-left: 1.8rem; }
   .fx-o .ln[data-n]::before { left: -1.8rem; width: 1.45rem; }
   .fx-switch, .fx-head { margin-left: -1.8rem; }
 }
@@ -2922,3 +2931,114 @@ a.ec-here { color: var(--accent); }
   line-height: .82; padding: .07em .1em 0 0; color: var(--gold-ink); font-weight: 500; }
 .foot-colophon { flex-basis: 100%; opacity: .8; }
 @media print { .pr-body::after { content: "\2726" / ""; display: block; margin: 1.4em 0 0; text-align: center; font-size: 10pt; } }
+
+/* ============ STATIC PAGES AND HUBS (22 Dec 2026; markup in tools/build_pages.py and tools/hub_pages.py) ============ */
+/* The home page keeps the height of the window while the app draws it, so the footer does not jump. */
+#app:empty { min-height: 100vh; }
+.crumbs { font-family: var(--sans); font-size: .78rem; line-height: 1.7; color: var(--faint); margin: 0 0 1.4rem; }
+.crumbs a { color: var(--ink-soft); text-decoration: none; }
+.crumbs a:hover { color: var(--accent); text-decoration: underline; }
+.crumbs span { margin: 0 .2rem; }
+/* The first line of a poem whose title is only "Sonnet 18" or "XLIII". */
+.detail-first { font-family: var(--serif); font-size: 1.3rem; line-height: 1.4; color: var(--ink-soft); margin: 0 0 .7rem; }
+.pair-links, .work-guide { font-family: var(--serif); font-size: 1.05rem; line-height: 1.5; margin: 0 0 1.4rem; }
+.pair-links { padding: .7rem 1rem; background: var(--surface-alt); border-left: 3px solid var(--gold); }
+.pair-links p { margin: 0; }
+.pair-links p + p { margin-top: .35rem; }
+.pair-links a, .work-guide a { color: var(--accent); text-decoration: none; }
+.pair-links a:hover, .work-guide a:hover { text-decoration: underline; }
+.also-about { font-family: var(--sans); font-size: .82rem; color: var(--faint); margin: 0; }
+.page-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.3rem 0 0; }
+.page-tools + .rule, .page-jump + .rule { margin-top: 1.4rem; }
+.page-jump { font-family: var(--sans); font-size: .85rem; line-height: 2; color: var(--faint); margin: 1rem 0 0; }
+.page-jump a { color: var(--accent); text-decoration: none; }
+.page-jump a:hover { text-decoration: underline; }
+.read-in-archive span { font-weight: 400; color: var(--ink-soft); }
+.static-page .read-in-archive a { text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--line-strong); }
+/* Previous and next above the text of a book: the same links, small. */
+.about .about-coin { height: auto; }
+.pn-row.pn-top { margin: 0; }
+.pn-top .pn { font-size: .92rem; padding-top: .55rem; padding-bottom: .55rem; }
+/* The folded citation, and the folded list of a work's other versions. */
+.cite-static > summary, details.also-tr > summary { cursor: pointer; }
+.cite-static > summary { display: list-item; margin: 0; padding: .5rem 0; }
+details.also-tr > summary { margin: 0; }
+details.also-tr[open] > summary { margin: 0 0 .5rem; }
+.cite-static > summary:hover, details.also-tr > summary:hover { color: var(--accent); }
+/* A poet's portrait beside the life. */
+.poet-portrait { float: right; width: 220px; max-width: 42%; margin: .3rem 0 1.2rem 1.8rem; }
+.poet-portrait img { display: block; width: 100%; height: auto; border: 1px solid var(--line-strong); border-radius: 4px; box-shadow: var(--shadow); }
+.poet-portrait figcaption { font-family: var(--sans); font-size: .66rem; line-height: 1.4; color: var(--faint); margin-top: .4rem; }
+.static-page .bio::after { content: ""; display: block; clear: both; }
+.static-page h2.section-label { scroll-margin-top: 4rem; }
+.static-page ul.poet-poems.poet-guides { list-style: none; border: 0; margin: 0 0 1.6rem; padding: 0; font-family: var(--serif); font-size: 1.08rem; line-height: 1.8; }
+/* The editors' line notes under a book: the point of each note, and the note itself folded. */
+.work-notes { max-width: none; border-top: 1px solid var(--gold); padding-top: .4rem; }
+.sn-intro { font-family: var(--sans); font-size: .85rem; color: var(--ink-soft); margin: -.3rem 0 1.2rem; }
+.sn-short { margin: 0; }
+.sn-greek { font-family: var(--serif); font-style: italic; color: var(--ink-soft); margin: .5rem 0 0; }
+.sn-list details > summary { cursor: pointer; font-family: var(--sans); font-size: .8rem; font-weight: 600; color: var(--accent); padding: .35rem 0; width: max-content; }
+.sn-list details p { margin: .3rem 0 .6rem; }
+.sn-list li { scroll-margin-top: 4rem; }
+.sn-list li:target { background: var(--surface-alt); }
+.sn-src a { color: inherit; }
+/* A study guide's opening and the editions it can be read in. */
+.gd-lead { font-family: var(--serif); font-size: 1.22rem; line-height: 1.6; color: var(--ink); margin: 0 0 1.4rem; }
+.gd-read-here { padding: .8rem 1rem; background: var(--surface-alt); border-left: 3px solid var(--gold); }
+.gd-read-here .section-label { margin: 0 0 .35rem; }
+.ed-list { list-style: none; margin: 0; padding: 0; font-family: var(--serif); font-size: 1.05rem; line-height: 1.75; }
+.ed-list a { color: var(--accent); text-decoration: none; }
+.ed-list a:hover { text-decoration: underline; }
+.ed-note { font-family: var(--sans); font-size: .74rem; color: var(--faint); margin-left: .4rem; }
+/* Hubs: long works, the versions of one work in a line under its title. */
+.wk-list { list-style: none; margin: 0; padding: 0; }
+.wk-list li { padding: .6rem 0; border-bottom: 1px solid var(--line); line-height: 1.5; }
+.static-page .wk-list a { border-bottom: 0; }
+.static-page .wk-list a:hover { text-decoration: underline; }
+.wk-t { font-family: var(--serif); font-size: 1.15rem; }
+.wk-by { font-family: var(--sans); font-size: .8rem; color: var(--faint); margin-left: .4rem; }
+.static-page .wk-list a.wk-guide { font-family: var(--sans); font-size: .72rem; font-weight: 600; color: var(--gold-ink); margin-left: .5rem; white-space: nowrap; }
+.wk-eds { display: block; font-family: var(--sans); font-size: .82rem; line-height: 1.9; color: var(--faint); }
+.static-page .wk-eds a { color: var(--ink-soft); }
+.static-page .poem-links a, .static-page .era-cards a { border-bottom: 0; }
+.static-page .poet-poems h2 a { color: inherit; border-bottom: 0; }
+.static-page .poet-poems h2, .static-page .poet-poems[id] { scroll-margin-top: 4rem; }
+.poem-hub .poem-links .pl-sub, .era-page .poem-links .pl-sub { white-space: normal; text-align: right; text-transform: none; letter-spacing: 0; font-size: .8rem; font-weight: 400; }
+/* The traditions. */
+.era-intro p { font-family: var(--serif); font-size: 1.15rem; line-height: 1.75; color: var(--ink-soft); margin: 0 0 1rem; }
+.era-cards { list-style: none; margin: 1.8rem 0 0; padding: 0; }
+.era-cards li { border-bottom: 1px solid var(--line); }
+.era-cards a { display: grid; grid-template-columns: 96px 1fr; gap: 1.1rem; align-items: center; padding: .9rem 0; text-decoration: none; color: inherit; }
+.era-pic { display: block; width: 96px; height: 96px; border-radius: 4px; overflow: hidden; background: #161c25; }
+.era-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.era-pic img.is-coin { object-fit: contain; padding: 12px; box-sizing: border-box; }
+.era-txt .pl-title { display: block; font-family: var(--serif); font-size: 1.3rem; color: var(--ink); }
+.era-cards a:hover .pl-title { color: var(--accent); }
+.era-first { display: block; margin-top: .2rem; font-size: .9rem; line-height: 1.5; color: var(--ink-soft); }
+/* The home page's links to real pages, under the app; the app's other pages do not show them. */
+.explore { max-width: var(--wrap); margin: 0 auto; padding: 2.4rem 2rem 1rem; border-top: 1px solid var(--line); box-sizing: border-box; }
+body[data-route="sub"] .explore { display: none; }
+.explore h2 { font-family: var(--serif); font-weight: 500; font-size: 1.7rem; margin: 0 0 1.2rem; color: var(--ink); }
+.explore section { margin: 0 0 1.5rem; }
+.explore h3 { font-family: var(--sans); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; margin: 0 0 .45rem; }
+.explore h3 a { color: var(--gold-ink); text-decoration: none; }
+.explore h3 a::after { content: " \2192"; }
+.explore p { font-family: var(--serif); font-size: 1.04rem; line-height: 1.95; color: var(--line-strong); margin: 0; }
+.explore p a { color: var(--ink); text-decoration: none; }
+.explore a:hover { color: var(--accent); text-decoration: underline; }
+.explore p span { font-family: var(--sans); font-size: .76rem; color: var(--faint); }
+.explore .explore-more { font-family: var(--sans); font-size: .85rem; padding-top: .4rem; }
+@media (max-width: 560px) {
+  .explore { padding: 1.8rem 1rem .6rem; }
+  .poet-portrait { width: 130px; margin: .3rem 0 .8rem 1rem; }
+  .poet-portrait figcaption { font-size: .6rem; }
+  .crumbs { margin-bottom: 1rem; }
+  .era-cards a { grid-template-columns: 72px 1fr; gap: .9rem; }
+  .era-pic { width: 72px; height: 72px; }
+  .detail-first { font-size: 1.15rem; }
+  .poem-hub .poem-links .pl-sub, .era-page .poem-links .pl-sub { text-align: left; }
+}
+@media print {
+  .crumbs, .pair-links, .page-tools, .page-jump, .also-about, .work-guide, .cite-static > summary, .explore, .gd-read-here { display: none !important; }
+  .cite-static::details-content { content-visibility: visible; display: block; }
+}

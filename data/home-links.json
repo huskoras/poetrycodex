@@ -1,0 +1,6 @@
+{
+ "note": "The \"Explore\" links at the foot of the home page (tools/hub_pages.py, explore_block): poems by id, guides by file name, works by slug. The traditions and the newest articles are added by themselves.",
+ "poems": ["shakespeare/17", "keats/6", "donne/11", "blake/30", "wordsworth/0", "dickinson/101", "poe/0", "shelley/0", "coleridge/0", "tennyson/274", "yeats/54", "owen/10", "housman/1", "browning_e/42", "rossetti_c/227", "whitman/185", "marvell/10", "herrick/209", "burns/6", "kipling/31", "gray/0", "hardy/243", "anonymous-old-english/4", "rilke/34"],
+ "guides": ["iliad", "odyssey", "aeneid", "divine-comedy", "paradise-lost", "beowulf", "gilgamesh", "canterbury-tales", "sir-gawain", "metamorphoses", "hamlet-shakespeare", "macbeth-shakespeare", "romeo-and-juliet-shakespeare", "king-lear-shakespeare", "antigone", "oedipus-the-king", "medea", "faerie-queene", "mahabharata", "ramayana", "bhagavad-gita", "shahnameh", "plato-republic", "the-prelude"],
+ "works": ["iliad-murray", "odyssey-murray", "aeneid-mackail", "gilgamish-thompson", "divine-comedy-longfellow", "paradise-lost", "beowulf", "faerie-queene", "shahnama-warner", "nibelungenlied-needler", "kalevala-kirby", "song-of-hiawatha"]
+}

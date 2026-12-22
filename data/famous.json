@@ -1,0 +1,1069 @@
+{
+ "note": "Famous poems shown on /poem/ and on the tradition pages (/eras/<slug>/), chosen by hand by the editors; \"as\" is the name readers know when the title does not say it. Read by tools/hub_pages.py.",
+ "groups": [
+  {
+   "tradition": "Ancient Greek & Roman",
+   "poems": [
+    {
+     "id": "sappho/1",
+     "as": "Fragment 2: That man seems to me peer of gods"
+    },
+    {
+     "id": "sappho/47",
+     "as": "Fragment 52: The moon has set"
+    },
+    {
+     "id": "simonides/16",
+     "as": "On the Spartans at Thermopylae"
+    },
+    {
+     "id": "catullus/117",
+     "as": "Vivamus, mea Lesbia (Carmen 5)"
+    },
+    {
+     "id": "catullus/190",
+     "as": "Odi et amo (Carmen 85)"
+    },
+    {
+     "id": "catullus/93",
+     "as": "Ave atque vale: at his brother's grave (Carmen 101)"
+    },
+    {
+     "id": "theocritus/87",
+     "as": "The Cyclops (Idyll 11)"
+    },
+    {
+     "id": "horace/10",
+     "as": "Odes 1.11: Carpe diem"
+    },
+    {
+     "id": "horace/49"
+    },
+    {
+     "id": "horace/84"
+    }
+   ]
+  },
+  {
+   "tradition": "Ancient Near East",
+   "poems": [
+    {
+     "id": "anonymous-egyptian/10"
+    },
+    {
+     "id": "anonymous-babylonian/30"
+    }
+   ]
+  },
+  {
+   "tradition": "Anglo-Saxon",
+   "poems": [
+    {
+     "id": "caedmon/0"
+    },
+    {
+     "id": "anonymous-old-english/4"
+    },
+    {
+     "id": "anonymous-old-english/5"
+    },
+    {
+     "id": "anonymous-old-english/1"
+    },
+    {
+     "id": "anonymous-old-english/8"
+    },
+    {
+     "id": "anonymous-old-english/253"
+    },
+    {
+     "id": "anonymous-old-english/6"
+    },
+    {
+     "id": "anonymous-old-english/10"
+    },
+    {
+     "id": "anonymous-old-english/12"
+    }
+   ]
+  },
+  {
+   "tradition": "Medieval",
+   "poems": [
+    {
+     "id": "thomas-of-celano/3",
+     "as": "Dies Irae"
+    },
+    {
+     "id": "anonymous-middle-english/1"
+    },
+    {
+     "id": "anonymous-middle-english/25"
+    },
+    {
+     "id": "anonymous-middle-english/18"
+    },
+    {
+     "id": "chaucer/0"
+    },
+    {
+     "id": "henryson/16"
+    },
+    {
+     "id": "anonymous-english-scottish-ballads/65"
+    },
+    {
+     "id": "child-ballads/197"
+    },
+    {
+     "id": "child-ballads/331"
+    }
+   ]
+  },
+  {
+   "tradition": "Tudor & Elizabethan",
+   "poems": [
+    {
+     "id": "dunbar/3"
+    },
+    {
+     "id": "wyatt/3"
+    },
+    {
+     "id": "wyatt/16",
+     "as": "Whoso list to hunt"
+    },
+    {
+     "id": "raleigh/8"
+    },
+    {
+     "id": "raleigh/3",
+     "as": "Even such is time (The Conclusion)"
+    },
+    {
+     "id": "spenser/79"
+    },
+    {
+     "id": "southwell/1"
+    },
+    {
+     "id": "campion/0",
+     "as": "There is a garden in her face (Cherry-Ripe)"
+    },
+    {
+     "id": "marlowe/50"
+    },
+    {
+     "id": "shakespeare/17"
+    },
+    {
+     "id": "shakespeare/28"
+    },
+    {
+     "id": "shakespeare/29"
+    },
+    {
+     "id": "shakespeare/72"
+    },
+    {
+     "id": "shakespeare/115"
+    },
+    {
+     "id": "shakespeare/128"
+    },
+    {
+     "id": "shakespeare/129"
+    },
+    {
+     "id": "shakespeare/184",
+     "as": "Fear no more the heat o' the sun"
+    },
+    {
+     "id": "sidney/0"
+    },
+    {
+     "id": "sidney/30"
+    }
+   ]
+  },
+  {
+   "tradition": "Metaphysical & Cavalier",
+   "poems": [
+    {
+     "id": "jonson/7"
+    },
+    {
+     "id": "jonson/2"
+    },
+    {
+     "id": "drayton/111",
+     "as": "Since there's no help (Idea, Sonnet 61)"
+    },
+    {
+     "id": "donne/11"
+    },
+    {
+     "id": "donne/15"
+    },
+    {
+     "id": "donne/100"
+    },
+    {
+     "id": "donne/104"
+    },
+    {
+     "id": "donne/172"
+    },
+    {
+     "id": "donne/126"
+    },
+    {
+     "id": "donne/101"
+    },
+    {
+     "id": "herbert/164",
+     "as": "Love: Love bade me welcome"
+    },
+    {
+     "id": "herbert/124"
+    },
+    {
+     "id": "herbert/12"
+    },
+    {
+     "id": "milton/4"
+    },
+    {
+     "id": "milton/20"
+    },
+    {
+     "id": "milton/3"
+    },
+    {
+     "id": "milton/0"
+    },
+    {
+     "id": "lovelace/51"
+    },
+    {
+     "id": "waller/24",
+     "as": "Go, lovely rose"
+    },
+    {
+     "id": "herrick/209",
+     "as": "To the Virgins: Gather ye rosebuds"
+    },
+    {
+     "id": "herrick/81"
+    },
+    {
+     "id": "marvell/10"
+    },
+    {
+     "id": "marvell/26"
+    },
+    {
+     "id": "vaughan/173"
+    }
+   ]
+  },
+  {
+   "tradition": "American",
+   "poems": [
+    {
+     "id": "bradstreet/29"
+    },
+    {
+     "id": "wheatley/4"
+    },
+    {
+     "id": "moore_cc/0"
+    },
+    {
+     "id": "whitman/25"
+    },
+    {
+     "id": "whitman/185"
+    },
+    {
+     "id": "whitman/17"
+    },
+    {
+     "id": "whitman/118"
+    },
+    {
+     "id": "dickinson/101"
+    },
+    {
+     "id": "dickinson/120"
+    },
+    {
+     "id": "dickinson/432"
+    },
+    {
+     "id": "dickinson/115"
+    },
+    {
+     "id": "poe/0"
+    },
+    {
+     "id": "poe/4"
+    },
+    {
+     "id": "poe/13"
+    },
+    {
+     "id": "longfellow/229"
+    },
+    {
+     "id": "longfellow/227"
+    },
+    {
+     "id": "emerson/55"
+    },
+    {
+     "id": "bryant/1"
+    },
+    {
+     "id": "howe_jw/0"
+    },
+    {
+     "id": "lazarus/54"
+    },
+    {
+     "id": "thayer_el/0"
+    },
+    {
+     "id": "paul-laurence-dunbar/87"
+    },
+    {
+     "id": "paul-laurence-dunbar/130"
+    },
+    {
+     "id": "robinson_ea/14"
+    },
+    {
+     "id": "stevens/70"
+    },
+    {
+     "id": "kilmer/3"
+    },
+    {
+     "id": "mckay/44"
+    },
+    {
+     "id": "millay/133"
+    },
+    {
+     "id": "cullen/1"
+    }
+   ]
+  },
+  {
+   "tradition": "Restoration & Augustan",
+   "poems": [
+    {
+     "id": "dryden/16"
+    },
+    {
+     "id": "behn/7"
+    },
+    {
+     "id": "pope/3"
+    },
+    {
+     "id": "pope/7"
+    },
+    {
+     "id": "gray/0"
+    },
+    {
+     "id": "gray/2"
+    },
+    {
+     "id": "collins/12"
+    },
+    {
+     "id": "newton_j/35",
+     "as": "Amazing Grace"
+    },
+    {
+     "id": "goldsmith/1"
+    },
+    {
+     "id": "cowper/0"
+    },
+    {
+     "id": "cowper/3"
+    }
+   ]
+  },
+  {
+   "tradition": "Romantic",
+   "poems": [
+    {
+     "id": "blake/30"
+    },
+    {
+     "id": "blake/3"
+    },
+    {
+     "id": "blake/36"
+    },
+    {
+     "id": "blake/27"
+    },
+    {
+     "id": "blake/62",
+     "as": "And did those feet in ancient time (Jerusalem)"
+    },
+    {
+     "id": "burns/1"
+    },
+    {
+     "id": "burns/6"
+    },
+    {
+     "id": "burns/4"
+    },
+    {
+     "id": "burns/5"
+    },
+    {
+     "id": "burns/268"
+    },
+    {
+     "id": "wordsworth/0"
+    },
+    {
+     "id": "wordsworth/1"
+    },
+    {
+     "id": "wordsworth/21"
+    },
+    {
+     "id": "wordsworth/133"
+    },
+    {
+     "id": "wordsworth/90"
+    },
+    {
+     "id": "wordsworth/2"
+    },
+    {
+     "id": "wordsworth/134",
+     "as": "She dwelt among the untrodden ways"
+    },
+    {
+     "id": "wordsworth/101"
+    },
+    {
+     "id": "scott/22"
+    },
+    {
+     "id": "coleridge/0"
+    },
+    {
+     "id": "coleridge/2"
+    },
+    {
+     "id": "southey/14",
+     "as": "After Blenheim (The Battle of Blenheim)"
+    },
+    {
+     "id": "byron/0"
+    },
+    {
+     "id": "byron/1"
+    },
+    {
+     "id": "byron/2"
+    },
+    {
+     "id": "byron/157"
+    },
+    {
+     "id": "shelley/0"
+    },
+    {
+     "id": "shelley/1"
+    },
+    {
+     "id": "shelley/62"
+    },
+    {
+     "id": "clare/0"
+    },
+    {
+     "id": "hemans/0"
+    },
+    {
+     "id": "keats/0"
+    },
+    {
+     "id": "keats/6"
+    },
+    {
+     "id": "keats/1"
+    },
+    {
+     "id": "keats/46"
+    },
+    {
+     "id": "keats/37"
+    },
+    {
+     "id": "keats/47",
+     "as": "When I have fears that I may cease to be"
+    },
+    {
+     "id": "keats/2"
+    }
+   ]
+  },
+  {
+   "tradition": "Victorian",
+   "poems": [
+    {
+     "id": "arnold/73"
+    },
+    {
+     "id": "browning_r/53"
+    },
+    {
+     "id": "browning_r/67"
+    },
+    {
+     "id": "wilde/63"
+    },
+    {
+     "id": "hardy/243"
+    },
+    {
+     "id": "henley/167"
+    },
+    {
+     "id": "housman/1",
+     "as": "Loveliest of trees, the cherry now"
+    },
+    {
+     "id": "housman/18"
+    },
+    {
+     "id": "hopkins/12"
+    },
+    {
+     "id": "hopkins/11"
+    },
+    {
+     "id": "thompson/13"
+    },
+    {
+     "id": "carroll/45"
+    },
+    {
+     "id": "kipling/31"
+    },
+    {
+     "id": "clough/90"
+    },
+    {
+     "id": "dowson/14"
+    },
+    {
+     "id": "tennyson/274"
+    },
+    {
+     "id": "tennyson/190"
+    },
+    {
+     "id": "tennyson/331"
+    },
+    {
+     "id": "tennyson/302"
+    },
+    {
+     "id": "tennyson/293"
+    },
+    {
+     "id": "tennyson/325"
+    },
+    {
+     "id": "browning_e/42",
+     "as": "How do I love thee? Let me count the ways (Sonnet 43)"
+    },
+    {
+     "id": "rossetti_d/92",
+     "as": "The Blessed Damozel"
+    },
+    {
+     "id": "stevenson/98"
+    },
+    {
+     "id": "lear/113"
+    },
+    {
+     "id": "bronte/32",
+     "as": "No coward soul is mine (Last Lines)"
+    },
+    {
+     "id": "rossetti_c/227"
+    },
+    {
+     "id": "rossetti_c/215"
+    },
+    {
+     "id": "rossetti_c/252"
+    }
+   ]
+  },
+  {
+   "tradition": "Modern",
+   "poems": [
+    {
+     "id": "yeats/1"
+    },
+    {
+     "id": "yeats/3"
+    },
+    {
+     "id": "yeats/11"
+    },
+    {
+     "id": "yeats/39"
+    },
+    {
+     "id": "yeats/53"
+    },
+    {
+     "id": "yeats/54"
+    },
+    {
+     "id": "yeats/64"
+    },
+    {
+     "id": "yeats/62"
+    },
+    {
+     "id": "binyon/0"
+    },
+    {
+     "id": "davies_wh/29"
+    },
+    {
+     "id": "mccrae/0"
+    },
+    {
+     "id": "chesterton/13"
+    },
+    {
+     "id": "thomas_e/10"
+    },
+    {
+     "id": "naidu/3"
+    },
+    {
+     "id": "lawrence/51"
+    },
+    {
+     "id": "brooke/4"
+    },
+    {
+     "id": "rosenberg/5"
+    },
+    {
+     "id": "gurney/16"
+    },
+    {
+     "id": "owen/10"
+    },
+    {
+     "id": "owen/7"
+    },
+    {
+     "id": "owen/0"
+    }
+   ]
+  },
+  {
+   "tradition": "Turkish & Ottoman",
+   "poems": [
+    {
+     "id": "yunus-emre/3"
+    },
+    {
+     "id": "mihri/7"
+    },
+    {
+     "id": "baqi/7"
+    },
+    {
+     "id": "karacaoglan/5"
+    },
+    {
+     "id": "ahmet-hasim/5"
+    },
+    {
+     "id": "tevfik-fikret/2"
+    }
+   ]
+  },
+  {
+   "tradition": "Arabic & Persian",
+   "poems": [
+    {
+     "id": "antara/0"
+    },
+    {
+     "id": "al-khansa/5"
+    },
+    {
+     "id": "omar-khayyam/0"
+    },
+    {
+     "id": "rumi/0"
+    },
+    {
+     "id": "hafiz/4",
+     "as": "Oh Turkish maid of Shiraz"
+    }
+   ]
+  },
+  {
+   "tradition": "Hebrew",
+   "poems": [
+    {
+     "id": "king-james-bible/22",
+     "as": "Psalm 23: The Lord is my shepherd"
+    },
+    {
+     "id": "judah-halevi/7"
+    },
+    {
+     "id": "naftali-herz-imber/0"
+    },
+    {
+     "id": "bialik/0"
+    }
+   ]
+  },
+  {
+   "tradition": "Indian",
+   "poems": [
+    {
+     "id": "kabir/0"
+    },
+    {
+     "id": "mir-taqi-mir/6"
+    },
+    {
+     "id": "ghalib/3"
+    },
+    {
+     "id": "tagore/34"
+    },
+    {
+     "id": "iqbal/8"
+    }
+   ]
+  },
+  {
+   "tradition": "Italian",
+   "poems": [
+    {
+     "id": "dante/17"
+    },
+    {
+     "id": "petrarch/0"
+    },
+    {
+     "id": "michelangelo/15"
+    },
+    {
+     "id": "leopardi/10"
+    },
+    {
+     "id": "leopardi/16"
+    }
+   ]
+  },
+  {
+   "tradition": "Modern Greek",
+   "poems": [
+    {
+     "id": "cavafy/2"
+    },
+    {
+     "id": "cavafy/0"
+    },
+    {
+     "id": "mavilis/12"
+    }
+   ]
+  },
+  {
+   "tradition": "French",
+   "poems": [
+    {
+     "id": "villon/14"
+    },
+    {
+     "id": "ronsard/44"
+    },
+    {
+     "id": "la-fontaine/1"
+    },
+    {
+     "id": "hugo/16"
+    },
+    {
+     "id": "verlaine/0"
+    },
+    {
+     "id": "verlaine/49"
+    },
+    {
+     "id": "rimbaud/6"
+    },
+    {
+     "id": "rimbaud/1"
+    },
+    {
+     "id": "baudelaire/26"
+    },
+    {
+     "id": "baudelaire/56"
+    },
+    {
+     "id": "mallarme/18"
+    },
+    {
+     "id": "valery/18"
+    },
+    {
+     "id": "apollinaire/1"
+    }
+   ]
+  },
+  {
+   "tradition": "Romanian",
+   "poems": [
+    {
+     "id": "eminescu/0"
+    },
+    {
+     "id": "alecsandri/2"
+    },
+    {
+     "id": "cosbuc/1"
+    }
+   ]
+  },
+  {
+   "tradition": "Nordic",
+   "poems": [
+    {
+     "id": "kanteletar/0"
+    },
+    {
+     "id": "runeberg/6"
+    },
+    {
+     "id": "ibsen/40"
+    },
+    {
+     "id": "edith-sodergran/12"
+    }
+   ]
+  },
+  {
+   "tradition": "German",
+   "poems": [
+    {
+     "id": "goethe/118"
+    },
+    {
+     "id": "goethe/68"
+    },
+    {
+     "id": "goethe/113"
+    },
+    {
+     "id": "schiller/133"
+    },
+    {
+     "id": "hoelderlin/66"
+    },
+    {
+     "id": "eichendorff/39"
+    },
+    {
+     "id": "heine/584"
+    },
+    {
+     "id": "rilke/34"
+    },
+    {
+     "id": "rilke/16"
+    }
+   ]
+  },
+  {
+   "tradition": "Dutch & Flemish",
+   "poems": [
+    {
+     "id": "vondel/0"
+    },
+    {
+     "id": "kloos/0"
+    },
+    {
+     "id": "guido-gezelle/1"
+    }
+   ]
+  },
+  {
+   "tradition": "Spanish & Portuguese",
+   "poems": [
+    {
+     "id": "garcilaso/77"
+    },
+    {
+     "id": "san-juan-de-la-cruz/0"
+    },
+    {
+     "id": "francisco-de-quevedo/13"
+    },
+    {
+     "id": "sor-juana-ines-de-la-cruz/40"
+    },
+    {
+     "id": "gustavo-adolfo-becquer/52"
+    },
+    {
+     "id": "jose-marti/0"
+    },
+    {
+     "id": "dario/13"
+    },
+    {
+     "id": "fernando-pessoa/171"
+    }
+   ]
+  },
+  {
+   "tradition": "Chinese & Japanese",
+   "poems": [
+    {
+     "id": "po-chu-i/64"
+    },
+    {
+     "id": "tao-chien/8"
+    },
+    {
+     "id": "wang-wei/8"
+    },
+    {
+     "id": "li-po/0"
+    },
+    {
+     "id": "li-po/143"
+    },
+    {
+     "id": "tu-fu/40"
+    },
+    {
+     "id": "basho/131"
+    },
+    {
+     "id": "kobayashi-issa/9"
+    }
+   ]
+  },
+  {
+   "tradition": "Korean",
+   "poems": [
+    {
+     "id": "han-yongun/1"
+    },
+    {
+     "id": "kim-sowol/7"
+    },
+    {
+     "id": "yun-dongju/0"
+    }
+   ]
+  },
+  {
+   "tradition": "Celtic",
+   "poems": [
+    {
+     "id": "anonymous-old-irish/31"
+    },
+    {
+     "id": "anonymous-irish-gaelic/55"
+    },
+    {
+     "id": "dafydd-ap-gwilym/0"
+    },
+    {
+     "id": "anthony-raftery/0"
+    }
+   ]
+  },
+  {
+   "tradition": "Russian & Slavic",
+   "poems": [
+    {
+     "id": "kochanowski/8"
+    },
+    {
+     "id": "pushkin/8"
+    },
+    {
+     "id": "pushkin/44"
+    },
+    {
+     "id": "tyutchev/42"
+    },
+    {
+     "id": "lermontov/0"
+    },
+    {
+     "id": "taras-shevchenko/102"
+    },
+    {
+     "id": "blok/8"
+    }
+   ]
+  },
+  {
+   "tradition": "Hungarian",
+   "poems": [
+    {
+     "id": "vorosmarty/2"
+    },
+    {
+     "id": "petofi/253"
+    },
+    {
+     "id": "ady-endre/2"
+    },
+    {
+     "id": "jozsef-attila/2"
+    }
+   ]
+  },
+  {
+   "tradition": "Indigenous Americas & Pacific",
+   "poems": [
+    {
+     "id": "aztec-sacred-hymns/0"
+    },
+    {
+     "id": "nahuatl-songs/7"
+    }
+   ]
+  }
+ ]
+}

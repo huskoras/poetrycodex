@@ -8,6 +8,9 @@
   <meta name="pc-google-client" content="176923465175-uc80ic3g0f0sosm3bf205747dchv6s07.apps.googleusercontent.com" />
   <meta name="description" content="A free reading archive of poetry in the public domain: more than 185,000 poems, from Homer and Anglo-Saxon verse to the early twentieth century, with the great epics, ancient histories and plays, study guides and line notes." />
 
+  <link rel="canonical" href="https://poetrycodex.com/" />
+  <meta name="robots" content="max-image-preview:large" />
+
   <!-- Browser tab, phone home screen, installed app. -->
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
@@ -22,8 +25,11 @@
   <meta property="og:title" content="Poetry Codex — The World’s Poetry, from Gilgamesh to the Moderns" />
   <meta property="og:description" content="More than 185,000 poems, from Homer and Anglo-Saxon verse to the early twentieth century. Every text in the public domain, with study guides, line notes and the great epics in many translations." />
   <meta property="og:url" content="https://poetrycodex.com/" />
-  <meta property="og:image" content="https://poetrycodex.com/icon-512.png" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://poetrycodex.com/og/poetry-codex.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Poetry Codex: the world’s poetry, from Gilgamesh to the moderns" />
+  <meta name="twitter:card" content="summary_large_image" />
 
   <!-- Who the site is, for search engines and AI assistants (schema.org). -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://poetrycodex.com/#website","name":"Poetry Codex","alternateName":"PoetryCodex","url":"https://poetrycodex.com/","description":"A free, advertisement-free reading archive of the world's poetry in the public domain: more than 189,000 poems and 1,500 long works and epics, from Gilgamesh and Homer to the early twentieth century, in the original languages and in classic translations, with study guides and line notes.","inLanguage":"en","publisher":{"@id":"https://poetrycodex.com/#org"},"isAccessibleForFree":true,"license":"https://creativecommons.org/publicdomain/mark/1.0/"},{"@type":"Organization","@id":"https://poetrycodex.com/#org","name":"Poetry Codex","url":"https://poetrycodex.com/","logo":"https://poetrycodex.com/icon-512.png","email":"admin@poetrycodex.com"}]}</script>
@@ -32,13 +38,13 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/fraunces-normal-latin.woff2" crossorigin />
   <!-- The reader's "Aa" choices (text size, light/dark), applied before the page draws. -->
   <script>window.pcSetTheme=function(n){var d=document.documentElement;d.dataset.theme=n;try{localStorage.setItem("pc-theme",n)}catch(e){}document.querySelectorAll(".rt-panel [data-theme]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.theme===n))})};window.pcToggleTheme=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=c==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("pc-theme",n)}catch(e){}document.querySelectorAll(".rt-panel [data-theme]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.theme===n))})};try{var d=document.documentElement,t=localStorage.getItem("pc-theme"),s=localStorage.getItem("pc-text");if(t==="light"||t==="dark")d.dataset.theme=t;if(s==="l"||s==="xl")d.dataset.text=s}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=84" />
+  <link rel="stylesheet" href="styles.css?v=85" />
   <!-- The home page is drawn from this small file while the large index loads (app.js, "a fast first screen").
        Asked for here, while app.js is still loading, with the same fetch() app.js reads it with
        (a rel=preload copy could not be handed over through the service worker, and came down twice). -->
   <script>try{window.pcHome=fetch("data/home.json",{priority:"high"});window.pcHome.catch(function(){})}catch(e){}</script>
   <!-- The app, fetched at once and run after the page has been read (defer): the inline scripts above and in the body run first. -->
-  <script defer src="app.js?v=156"></script>
+  <script defer src="app.js?v=157"></script>
 </head>
 <body>
   <script>document.body.dataset.route=/^(#\/?(\?.*)?)?$/.test(location.hash)?"home":"sub"</script>
@@ -93,6 +99,10 @@
 
   <main id="app"></main>
 
+  <!-- explore:start  Links to real pages, shown under the home page only. Written by tools/build_pages.py
+       (hub_pages.explore_block, from data/home-links.json): do not edit between these comments. -->
+  <!-- explore:end -->
+
   <footer class="site-foot">
     <div class="foot-inner">
       <div class="foot-brand">
@@ -104,7 +114,9 @@
         <a href="#/poets">Poets</a>
         <a href="#/eras">Eras</a>
         <a href="#/today">Poem of the day</a>
-        <a href="#/about">About</a>
+        <a href="/guide/">Study guides</a>
+        <a href="/glossary/">Glossary</a>
+        <a href="/about/">About</a>
         <a href="/blog/">Blog</a>
         <a href="#" class="install-app" hidden>Install the app</a>
         <a href="#/shelf">Your shelf</a>

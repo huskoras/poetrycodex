@@ -90,12 +90,15 @@ sections (cantos/books/fitts).
 - `tools/build_pages.py` — generates the **static HTML pages search engines index**:
   `poem/<slug>/<n>/index.html` (full text + canonical URL), `poet/<slug>/index.html`
   (every poet, including works-only poets, with their Major Works), `work/<slug>/index.html`
-  (a long work's contents) and `work/<slug>/<i>/index.html` (one book/canto/part in full),
-  the sitemap index `sitemap.xml` + `sitemap-1..N.xml` (no `<lastmod>`: a date stamped
-  "today" on every build is one Google learns to ignore), the plain poet-link list in
-  the home-page footer, and `404.html`. Every page carries schema.org JSON-LD
-  (CreativeWork with author/translator/inLanguage/Public Domain Mark + BreadcrumbList;
-  ProfilePage for poets) and an `og:image` (the poet's portrait, else `icon-512.png`).
+  (a long work's contents; a work of ONE part has its full text there, and `/work/<slug>/0/` is
+  a redirect page to it) and `work/<slug>/<i>/index.html` (one book/canto/part in full, with the
+  editors' line notes of `data/glosses/<work>/<i>.json` under the text), the hubs (below), the
+  sitemaps, and `404.html`. Every page carries schema.org JSON-LD (CreativeWork for poems, Book /
+  Play / Chapter for works, WebPage about a Person for poets — not ProfilePage, which Google keeps
+  for a site's own people —, BlogPosting, LearningResource, + BreadcrumbList with the tradition)
+  and an `og:image` (the poet's portrait, else the tradition's wide image in `og/`).
+  Do NOT add: FAQ/QAPage/Review markup, automatic theme pages, noindex on short poems, a count of
+  poets, or the source-book lines (hidden on the owner's order).
   Turkish & Ottoman poems with no translator get `lang="tr"` on the title and text (the app
   does the same, `langAttr` in `app.js`). Poem text is one `<span class="ln">` per line inside
   `<p class="stanza">` (hanging indent for wrapped lines, leading spaces kept); prose
@@ -109,11 +112,37 @@ sections (cantos/books/fitts).
   It also generates `guide/` (each guide, plus the `/guide/` hub of every guide by tradition,
   linked from every static page's footer) and `llms.txt` (from the guides, blog and works) —
   never edit `llms.txt` by hand; change `llms_txt()` in `build_pages.py`.
+- Modules and data of the static pages (22 Dec 2026):
+  - `tools/page_names.py` — what a page calls a poem. A title that names nothing ("(untitled)",
+    "XLIII", "Sonnet 18", "Song.") or that the poet uses twice gets the first line added in
+    `<title>`, lists and Previous/Next; the h1 keeps the printed title with the first line under it.
+    `data/page-titles.json` ({id: name}) overrules it. The titles in `data/poets/` are never changed.
+  - Originals and translations link to each other near the title: `data/pairs-verified.json`
+    (checked in Dec 2026; `parallel-world.json` is its unchecked source and is not used),
+    `data/pairs-extra.json` (hand-matched; add new pairs here as `["original id", "translation id"]`)
+    and the Old English pairs of `data/parallel.json`.
+  - `tools/hub_pages.py` — `/eras/` + `/eras/<slug>/` (introductions in `data/eras.json`, art in
+    `data/era-art.json`; the pages sit in `eras/` beside the images), `/work/`, `/poem/`
+    (`data/famous.json`, chosen by hand), `/about/`, `/glossary/` + `/glossary/<term>/`
+    (`data/glossary.json`), and the home page's "Explore" links (`data/home-links.json`), written
+    into `index.html` between the `explore:start` / `explore:end` comments. A new tradition needs an
+    entry in `data/eras.json`; a new work or guide appears by itself.
+  - Study guides: titles "… by …: Summary, Characters and Themes"; the opening paragraph is
+    `data/guide-summaries.json` (write one for every new guide, from the guide's own facts); the
+    guide lists every edition (`workGroup`), and works, their books and the poet's page link to it.
+  - `tools/make_share_images.py` — the wide link previews `og/<era>.jpg` and `og/poetry-codex.jpg`
+    (needs Pillow; run by hand when an era image or a tradition is added; committed).
+  - `tools/sitemap_files.py` — `sitemap.xml` + `sitemap-core/poets/works/sections-N/poems-N.xml`.
+    `<lastmod>` is the day a page's CONTENT changed, from a ledger of content hashes outside the
+    repo (`C:/PoetryCodex/work/lastmod-ledger.json`); no date until a change is really seen. A trial
+    build must not touch it: set `LASTMOD_LEDGER=none` (or another file).
+  - A new top-level folder of pages must be added in `DIRS` of `sync_r2.py`, `PAGE_DIRS` of
+    `indexnow.py` and of the Worker, and the `git add` list of `scripts/publish.sh`.
 - `tools/build_parallel.py` — regenerates `data/parallel.json` (which original faces which
   translation, line by line, for the facing-page view; §4) from `data/parallel-oe.json`.
 - `robots.txt` — allows search engines AND AI assistants' crawlers (owner, 16 Dec 2026: "make the site appear in AIs"; GPTBot, ClaudeBot, Google-Extended etc. were blocked before) and blocks only SEO-tool and bulk scrapers; points to the sitemap. `CNAME` — `poetrycodex.com`.
 - IndexNow (Bing, which also feeds ChatGPT search, Copilot and DuckDuckGo; Yandex): key file `1dbcd8556ca3a8a6560514858a13f04c.txt` at the root (uploaded by sync_r2.py), `tools/indexnow.py`; publish.sh submits every page that changed since the last push. `--all` submits the whole sitemap once.
-- Structured data: `index.html` has WebSite + Organization JSON-LD; work pages give the original's language for untranslated works (`work_lang` in build_pages.py); poet pages carry a description.
+- Structured data: `index.html` has WebSite + Organization JSON-LD; work pages give the original's language for untranslated works (`work_lang` in build_pages.py); poet pages carry a description, and `sameAs` when `data/wikidata.json` ({slug: {"wikidata": "Q…", "wikipedia": "url"}}) names the poet.
 - `poets/*.jpg` — portrait/illustration images (unrelated to `data/poets/`; note the
   singular/plural difference — this is the images folder, `data/poets/` is poem data).
   New portraits are shrunk with `python tools/shrink_portraits.py` (640 px wide, JPEG
@@ -619,9 +648,9 @@ python tools/build_home.py                 # regenerates data/home.json (instant
 python tools/build_sources.py              # regenerates data/sources/<poet>.json from data/bibliography.json (the "Source" line and book-aware citations)
 python tools/build_search_index.py         # regenerates data/search.json (Oracle lookup)
 python tools/verify_split.py               # must print ALL CHECKS PASSED
-python tools/build_pages.py                # regenerates poem/, poet/, work/, sitemap*.xml, 404.html, footer links
+python tools/build_pages.py                # regenerates poem/, poet/, work/, guide/, blog/, eras/*/, about/, glossary/, sitemap*.xml, 404.html, llms.txt, index.html's counts and links
 python tools/shrink_portraits.py           # only if new poets/*.jpg portraits were added
-git add data/poets/<slug>.json data/index.json data/home.json data/search.json data/sources poem poet work sitemap*.xml 404.html index.html
+git add data/poets/<slug>.json data/index.json data/home.json data/search.json data/sources poem poet work guide blog eras about glossary sitemap*.xml 404.html llms.txt index.html
 git commit -m "Add X"
 git push                                   # GitHub, the master copy
 python tools/sync_r2.py                    # this deploys: uploads the committed site to Cloudflare R2

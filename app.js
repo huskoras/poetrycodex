@@ -5809,7 +5809,8 @@
   const sgFold = (s) => fold(s).replace(/^(the|a|an) /, "");
   function sgCore() {
     return SG_CORE || (SG_CORE = fetch("data/suggest/core.json").then((r) => r.ok ? r.json() : []).catch(() => [])
-      .then((rows) => rows.map(([k, label, sub, href, weight, extra]) => ({ k, label, sub, href, weight, extra, f: sgFold(label), full: fold(label) }))));
+      .then((rows) => rows.map(([k, label, sub, href, weight, extra, alt]) => ({ k, label, sub, href, weight, extra, f: sgFold(label), full: fold(label),
+        alts: (alt || []).map(sgFold) }))));       // a work's other titles: the original's, other translators'
   }
   function sgShard(key) {
     return SG_SHARDS[key] || (SG_SHARDS[key] = fetch(`data/suggest/p/${key}${["con", "prn", "aux", "nul"].includes(key) ? "_" : ""}.json`).then((r) => r.ok ? r.json() : []).catch(() => []));
@@ -5821,7 +5822,13 @@
     if (e.f === q || e.full === q) return 0;
     if (e.f.startsWith(q) || e.full.startsWith(q)) return 1;
     if (e.k === "p" && e.full.split(" ").pop().startsWith(q)) return 1.5;   // a surname: "keats"
+    if (e.alts.includes(q)) return 0.5;                                     // "Ἰλιάς", "aeneis"
+    if (e.alts.some((t) => t.startsWith(q))) return 1.6;
     if (sgHasAll(e.full, words)) return 2;
+    if (e.k === "w") {                                                      // "homer iliad": the title and its author
+      const names = [e.full, ...e.alts].join(" ");
+      if (words.some((w) => sgHasAll(names, [w])) && sgHasAll(names + " " + fold(e.sub), words)) return 2.5;
+    }
     return -1;
   }
   async function sgFind(qRaw, limits) {
@@ -5924,10 +5931,10 @@
     const topW = top && top.k === "w" ? await topWorkHTML(top) : "";
     const topHTML = top ? (topW || `
       <a class="sr-top" href="${esc(top.href)}">
-        <span class="sr-top-k">Poet</span>
+        <span class="sr-top-k">${top.k === "w" ? "Work" : "Poet"}</span>
         <span class="sr-top-t">${esc(top.label)}</span>
         <span class="sr-top-s">${esc([top.sub, top.extra].filter(Boolean).join(" · "))}</span>
-        <span class="sr-top-go">See the poems →</span>
+        <span class="sr-top-go">${top.k === "w" ? "Read it" : "See the poems"} →</span>
       </a>`) : "";
     const rest = (list) => list.filter((e) => e !== top);
     const row = (href, t, s, k) => `<li><a class="sr-row" href="${esc(href)}"><span class="sr-t">${t}</span><span class="sr-s">${s}</span>${k ? `<span class="sr-k">${k}</span>` : ""}</a></li>`;
@@ -5938,8 +5945,8 @@
       <div class="sr">
         <div class="page-head"><p class="sr-label">Search</p><h1 class="page-title">“${esc(qRaw)}”</h1>
           <p class="page-sub">${none ? "Nothing found. Try fewer words, or another spelling." :
-            [r.works.length && `${num(r.works.length)} work${r.works.length === 1 ? "" : "s"}`, r.poets.length && `${num(r.poets.length)} poet${r.poets.length === 1 ? "" : "s"}`,
-             poemTotal && `${num(poemTotal)} poem${poemTotal === 1 ? "" : "s"}`].filter(Boolean).join(" · ")}</p></div>
+            [r.works.length && `${num(r.works.length)} work${r.works.length === 1 ? "" : "s"}`,
+             poemTotal && `${num(poemTotal)} poem${poemTotal === 1 ? "" : "s"}`].filter(Boolean).join(" · ") || "Found among the poets"}</p></div>
         ${topHTML}
         ${works.length ? `<section class="sr-sec"><h2 class="section-label">Works</h2><ul class="sr-list">${works.map((e) => row(e.href, esc(e.label), esc(e.sub), esc(e.extra))).join("")}</ul></section>` : ""}
         ${poets.length ? `<section class="sr-sec"><h2 class="section-label">Poets</h2><ul class="sr-list sr-cols">${poets.slice(0, 12).map((e) => row(e.href, esc(e.label), esc(e.sub), "")).join("")}</ul></section>` : ""}
@@ -5975,6 +5982,26 @@
         ${vs.length > 6 ? `<a class="sr-top-go" href="${esc(e.href)}">All ${num(vs.length)} versions →</a>` : ""}
       </section>`;
   }
+  // The name of a group of translations (group_title in tools/build_suggest.py, the same rule):
+  // the title most of the translators use, the shortest of equals, so "The Iliad" and not "Ἰλιάς".
+  // GROUP_NAMES (read by build_suggest.py too: keep it plain JSON) names the works that readers
+  // know by another title than the one their translators here gave them.
+  const GROUP_NAMES = {
+    "aminta": "Aminta", "bhagavad-gita": "The Bhagavad Gita", "conference-of-the-birds": "The Conference of the Birds",
+    "de-rerum-natura": "On the Nature of Things (De Rerum Natura)", "el-cid": "The Poem of the Cid",
+    "eugene-onegin": "Eugene Onegin", "eumenides": "The Eumenides", "gilgamesh": "The Epic of Gilgamesh",
+    "gita-govinda": "Gita Govinda", "igor-tale": "The Lay of Igor's Campaign", "livy-history-of-rome": "The History of Rome",
+    "mahabharata": "The Mahabharata", "masnavi": "The Masnavi", "pan-tadeusz": "Pan Tadeusz", "poetic-edda": "The Poetic Edda",
+    "shahnameh": "The Shahnameh", "spleen-de-paris": "Paris Spleen (Petits Poèmes en prose)",
+    "thucydides-peloponnesian-war": "History of the Peloponnesian War", "trojan-women": "The Trojan Women"
+  };
+  function groupTitle(vs) {
+    if (vs.length > 1 && GROUP_NAMES[vs[0].workGroup]) return GROUP_NAMES[vs[0].workGroup];
+    const base = (w) => w.title.replace(/\s*\([^)]*\)\s*$/, "");
+    const tr = vs.filter((w) => w.translator), n = {};
+    (tr.length ? tr : vs).map(base).filter((t) => /[a-z]/i.test(t)).forEach((t) => { n[t] = (n[t] || 0) + 1; });
+    return Object.keys(n).sort((a, b) => n[b] - n[a] || a.length - b.length)[0] || vs[0].title;
+  }
   // ----- a work's translations: #/versions/<workGroup> -----
   function versionsOf(group) {
     return Object.values(WORKS).filter((w) => (w.workGroup || w.slug) === group)
@@ -5994,7 +6021,7 @@
     const vs = versionsOf(group);
     if (!vs.length) { app.innerHTML = `<p class="empty">This work is not in the archive.</p>`; return; }
     if (vs.length === 1) { location.replace("#/work/" + vs[0].slug); return; }
-    const title = vs.map((w) => w.title.replace(/\s*\([^)]*\)\s*$/, "")).sort((a, b) => a.length - b.length)[0];
+    const title = groupTitle(vs);
     const lead = vs.find((w) => w.blurb) || vs[0];
     setTitle(`${title} — ${lead.author}`);
     app.innerHTML = `
@@ -7620,11 +7647,11 @@
     const poets = (all.length > ERA_POETS ? bySize.slice(0, ERA_POETS) : all.slice()).sort(byDate);
     return `
       <section class="poet-poems era-lists">
-        <h2>${all.length > ERA_POETS ? `The ${ERA_POETS} poets with most poems` : `Poets · ${num(all.length)}`}</h2>
+        <h2>${all.length > ERA_POETS ? "The poets with most poems" : "Poets"}</h2>
         <ul class="poem-links">${poets.map((p) => `
           <li><a href="#/poet/${esc(p.slug)}"><span class="pl-title">${esc(p.name)}</span><span class="pl-sub">${esc(p.dates || "")}</span></a></li>`).join("")}
         </ul>
-        ${all.length > ERA_POETS ? `<div class="browse-all"><a href="#/poets?era=${esc(slug)}" class="read-link">All ${num(all.length)} poets →</a></div>` : ""}
+        ${all.length > ERA_POETS ? `<div class="browse-all"><a href="#/poets?era=${esc(slug)}" class="read-link">All the poets of this era →</a></div>` : ""}
       </section>
       ${start.length ? `<section class="poet-poems era-lists">
         <h2>Poems to begin with</h2>
@@ -7678,7 +7705,7 @@
   function epicCardHTML(ws) {
     if (ws.length === 1) return workCardHTML(ws[0]);
     const vs = ws.slice().sort((a, b) => (isRecommended(b) - isRecommended(a)) || (!a.translator ? -1 : !b.translator ? 1 : (verYear(a) || "9").localeCompare(verYear(b) || "9")));
-    const title = vs.map((w) => w.title.replace(/\s*\([^)]*\)\s*$/, "")).sort((a, b) => a.length - b.length)[0];
+    const title = groupTitle(vs);
     const lead = vs.find((w) => w.translator) || vs[0];
     const nTr = vs.filter((w) => w.translator).length;
     const what = nTr > 1 ? `${num(nTr)} translations` : nTr === 1 && vs.length > 1 ? "Original and translation" : `${num(vs.length)} versions`;
@@ -7698,7 +7725,7 @@
     const cats = CATEGORY_ORDER.map((cat) => ({
       cat,
       groups: groups.filter((ws) => (POETS[ws[0].authorSlug] || {}).category === cat)
-        .sort((a, b) => ord(a) - ord(b) || sortKey(a[0].title).localeCompare(sortKey(b[0].title))),
+        .sort((a, b) => ord(a) - ord(b) || COLLATE.compare(sortKey(groupTitle(a)), sortKey(groupTitle(b)))),
     })).filter((c) => c.groups.length);
     setTitle("Epics");
     app.innerHTML = `
@@ -7719,7 +7746,12 @@
     }));
   }
 
-  const sortKey = (s) => s.toLowerCase().replace(/^["'“‘]*(a|an|the)\s+/, "").replace(/^[^a-z0-9]+/, "").trim();
+  // A title without "A", "An", "The" and leading marks (sort_key in tools/build_lists.py); a title
+  // that does not then begin with a letter goes after the rest (U+FFFF sorts last).
+  const sortKey = (s) => {
+    const k = s.toLowerCase().replace(/^["'“‘]*(a|an|the)\s+/, "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+    return /^\p{L}/u.test(k) ? k : "\uffff" + k;
+  };
   // Forms (B3): build_index.py gives a poem a `form` when its title names one ("Sonnet 18",
   // "Ode to Psyche", "Tam Samson's Elegy") or, for sonnets, when it has the sonnet's shape
   // (14 lines as 8 + 6 or 4 + 4 + 3 + 3). An index built before that has no forms and no row.
@@ -7891,7 +7923,7 @@
     const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").concat(counts["#"] ? ["#"] : []);
     const h = location.hash;
     const qm = h.match(/[?&]q=([^&]*)/), lm = h.match(/[?&]l=([^&]*)/);
-    // "#/poets?era=romantic" (an era page's "All N poets"): that era's poets only.
+    // "#/poets?era=romantic" (an era page's "All the poets of this era"): that era's poets only.
     const era = SLUG_TO_CATEGORY[(h.match(/[?&]era=([\w-]+)/) || [])[1]];
     let q = "";
     if (qm) { try { q = decodeURIComponent(qm[1].replace(/\+/g, " ")); } catch (e) { q = ""; } }
@@ -7918,7 +7950,7 @@
       grid.insertAdjacentHTML("beforeend", list.slice(upto, upto + POET_PAGE).map(poetCardHTML).join(""));
       upto += POET_PAGE;
       const left = list.length - upto;
-      more.innerHTML = left > 0 ? `<div class="more-row"><button class="more-btn" type="button">Show ${Math.min(POET_PAGE, left)} more<span class="more-left"> · ${num(left)} left</span></button></div>` : "";
+      more.innerHTML = left > 0 ? `<div class="more-row"><button class="more-btn" type="button">Show more</button></div>` : "";
       const b = more.querySelector("button");
       if (b) b.addEventListener("click", page);
     };
@@ -7932,8 +7964,8 @@
         if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
       });
       meta.textContent = words.length
-        ? `${num(list.length)} poet${list.length === 1 ? "" : "s"} matching “${q.trim()}”`
-        : era ? `${num(list.length)} ${era} poet${list.length === 1 ? "" : "s"}` : `${num(list.length)} poet${list.length === 1 ? "" : "s"} under ${letter}`;
+        ? (list.length ? `Poets matching “${q.trim()}”` : "")
+        : era ? `Poets: ${era}` : `Poets under ${letter}`;      // no number: the site prints no count of poets
       grid.innerHTML = list.length ? "" : `<p class="empty">No poet's name matches.</p>`;
       upto = 0;
       page();

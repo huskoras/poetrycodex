@@ -17,9 +17,19 @@ Output (all regenerated; do not edit by hand):
     guide/<group>/index.html          — /guide/iliad/: one study guide in full (data/guides/<group>.json)
     guide/index.html                  — /guide/: every study guide, by tradition (the footer links here)
     blog/index.html, blog/<slug>/     — the editors' articles (data/blog/<slug>.md)
-    sitemap.xml + sitemap-<n>.xml
+    eras/index.html, eras/<slug>/     — the traditions (data/eras.json, data/era-art.json); the images of
+                                        eras/ stay where they are
+    work/index.html, poem/index.html  — every long work by kind; famous poems (data/famous.json)
+    about/, glossary/, glossary/<t>/  — about the Codex; the glossary (data/glossary.json)
+                                        (these hubs are written by tools/hub_pages.py)
+    index.html                        — its description, counts and "Explore" links only
+    sitemap.xml + sitemap-<kind>.xml  — tools/sitemap_files.py
     llms.txt                          — the site described for AI assistants, from the guides, blog and works
     404.html                          — shown for any address that does not exist
+
+A long work of one part is printed whole at /work/<slug>/, and /work/<slug>/0/ redirects there.
+What a page calls a poem ("Sonnet 18: Shall I compare thee…") comes from tools/page_names.py; the wide
+link-preview images (og/) from tools/make_share_images.py.
 
 A retired poem (one with "dupOf", see build_index.py) gets no page of its own: its address
 gets a small redirect page (meta refresh + canonical + a plain link) to the text it is a copy
@@ -41,13 +51,56 @@ import sys
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from textlang import lang_code, needs_dir_auto  # noqa: E402  (a poem's language and writing direction)
+from textlang import LANG_CODES, lang_code, needs_dir_auto  # noqa: E402  (a poem's language and writing direction)
+from page_names import Names, first_line, tidy  # noqa: E402  (what a page calls a poem)
+from sitemap_files import Sitemaps  # noqa: E402
+import build_suggest  # noqa: E402  (the title of a group of translations, as the app's search gives it)
+import hub_pages  # noqa: E402  (eras/, work/, poem/, about/, glossary/, the home page's links)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://poetrycodex.com"
 # Public Domain Mark: every text in the archive is out of copyright.
 LICENSE = "https://creativecommons.org/publicdomain/mark/1.0/"
-SHARE_IMAGE = SITE + "/icon-512.png"   # when a page has no portrait to show
+
+
+def load_json(name, default):
+    """A file of data/ that may be missing (another tool or an editor writes it)."""
+    try:
+        with io.open(os.path.join(ROOT, "data", name), encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return default
+
+
+# ---------- link-preview images ----------
+# (address, width, height, description, wide): a poet's portrait, else the tradition's wide image
+# (og/<era-slug>.jpg, tools/make_share_images.py), else the general one.
+SHARE_IMAGE = (SITE + "/og/poetry-codex.jpg", 1200, 630, "Poetry Codex: the world’s poetry, from Gilgamesh to the moderns", True)
+
+
+def jpeg_size(path):
+    """(width, height) of a JPEG, read from its header; None when there is no such file."""
+    try:
+        with open(path, "rb") as f:
+            b = f.read()
+    except OSError:
+        return None
+    i = 2
+    while i + 9 < len(b):
+        if b[i] != 0xFF or b[i + 1] in (0xFF, 0x00):
+            i += 1
+        elif 0xC0 <= b[i + 1] <= 0xCF and b[i + 1] not in (0xC4, 0xC8, 0xCC):
+            return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
+        else:
+            i += 2 + int.from_bytes(b[i + 2:i + 4], "big")
+    return None
+
+
+def era_image(category):
+    slug = hub_pages.era_slug(category)
+    if slug and os.path.exists(os.path.join(ROOT, "og", slug + ".jpg")):
+        return (f"{SITE}/og/{slug}.jpg", 1200, 630, f"{category} poetry at the Poetry Codex", True)
+    return SHARE_IMAGE
 
 
 def css_version():
@@ -317,11 +370,11 @@ def cite_block(author, path, title="", work="", translator=""):
     entries = "".join(
         f'\n        <div class="cite-entry"><p class="cite-style">{style}</p><p class="cite-text">{text}</p></div>'
         for style, text in (("MLA", mla), ("Chicago", chicago)))
-    return (f'<section class="cite-static" aria-label="{label}">\n'
-            f'      <p class="section-label">{label}</p>\n'
+    return (f'<details class="cite-static">\n'
+            f'      <summary class="section-label">{label}</summary>\n'
             f'      <div class="cite-box">{entries}\n      </div>\n'
             f'      {CITE_DATE_JS}\n'
-            f'      </section>')
+            f'      </details>')
 
 
 def text_lang(category, translator, language=None):
@@ -346,16 +399,19 @@ def lang_attrs(lang, text="", language=None):
 
 
 def share_image(poet):
-    return f"{SITE}/{poet['portrait']}" if poet.get("portrait") else SHARE_IMAGE
+    size = poet.get("portrait") and jpeg_size(os.path.join(ROOT, poet["portrait"]))
+    if size:
+        return (f"{SITE}/{poet['portrait']}", size[0], size[1], f"Portrait of {poet['name']}", False)
+    return era_image(poet.get("category"))
 
 
 def person(name, slug):
     return {"@type": "Person", "name": name, "url": f"{SITE}/poet/{slug}/"}
 
 
-def creative_work(name, url, author, translator, lang, **extra):
+def creative_work(name, url, author, translator, lang, kind="CreativeWork", genre="Poetry", **extra):
     """schema.org description of one text: what it is, who wrote it, that it is free and public domain."""
-    d = {"@type": "CreativeWork", "genre": "Poetry", "name": name, "author": author,
+    d = {"@type": kind, "genre": genre, "name": name, "author": author,
          "inLanguage": lang, "isAccessibleForFree": True, "license": LICENSE, "url": url}
     names = translator_names(translator)
     if names:
@@ -370,6 +426,28 @@ def breadcrumbs(*trail):
     return {"@type": "BreadcrumbList", "itemListElement": [
         dict({"@type": "ListItem", "position": i, "name": name}, **({"item": url} if url else {}))
         for i, (name, url) in enumerate(items, 1)]}
+
+
+def crumbs(*trail):
+    """The same trail as a line of links at the top of the page (the page itself is its heading)."""
+    links = [f'<a href="{esc(url)}">{esc(name)}</a>' for name, url in (("Poetry Codex", "/"),) + trail]
+    return '<nav class="crumbs" aria-label="Breadcrumb">' + ' <span aria-hidden="true">›</span> '.join(links) + "</nav>"
+
+
+def era_step(category):
+    """The tradition's step in a trail: [("Romantic", "/eras/romantic/")], [] when it has no page."""
+    slug = hub_pages.era_slug(category)
+    return [(category, f"/eras/{slug}/")] if slug else []
+
+
+def absolute(trail):
+    return [(name, SITE + url) for name, url in trail]
+
+
+def cut(s, n=300):
+    """A description, cut at a word."""
+    s = tidy(s)
+    return s if len(s) <= n else s[:n - 1].rsplit(" ", 1)[0].rstrip(" ,;:—-") + "…"
 
 
 def ld_json(*nodes):
@@ -389,16 +467,38 @@ SEARCH_FORM = (
 )
 
 
+# Share and text size on the static pages: two small buttons under the heading (TOOLS), and before
+# printing the folded citation is opened, since a printed text closes with it (styles.css).
+TOOLS = ('<p class="page-tools"><button type="button" class="ln-toggle" onclick="pcShare(this)">Share</button> '
+         '<button type="button" class="ln-toggle" onclick="pcText()" aria-label="Text size: larger, larger still, standard">'
+         'Text size</button></p>')
+PAGE_JS = (
+    '<script>function pcShare(b){var l=document.querySelector("link[rel=canonical]"),u=l?l.href:location.href,'
+    't=document.title;function done(){b.textContent="Link copied";setTimeout(function(){b.textContent="Share"},2500)}'
+    'if(navigator.share)navigator.share({title:t,url:u}).catch(function(){});'
+    'else if(navigator.clipboard)navigator.clipboard.writeText(u).then(done);else prompt("Copy this address",u)}'
+    'function pcText(){var d=document.documentElement,n={"":"l",l:"xl",xl:""}[d.dataset.text||""]||"";'
+    'if(n)d.dataset.text=n;else delete d.dataset.text;try{if(n)localStorage.setItem("pc-text",n);'
+    'else localStorage.removeItem("pc-text")}catch(e){}}'
+    'addEventListener("beforeprint",function(){document.querySelectorAll("details.cite-static").forEach('
+    'function(x){x.open=true})})</script>')
+
+
 def shell(title, description, canonical, body, og_type="article", image=SHARE_IMAGE, ld=""):
     if canonical:
+        src, wide_px, high_px, alt, wide = image
         meta = f"""<link rel="canonical" href="{esc(canonical)}" />
+  <meta name="robots" content="max-image-preview:large" />
   <meta property="og:type" content="{og_type}" />
   <meta property="og:site_name" content="Poetry Codex" />
   <meta property="og:title" content="{esc(title)}" />
   <meta property="og:description" content="{esc(description)}" />
   <meta property="og:url" content="{esc(canonical)}" />
-  <meta property="og:image" content="{esc(image)}" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="{esc(src)}" />
+  <meta property="og:image:width" content="{wide_px}" />
+  <meta property="og:image:height" content="{high_px}" />
+  <meta property="og:image:alt" content="{esc(alt)}" />
+  <meta name="twitter:card" content="{'summary_large_image' if wide else 'summary'}" />
   {ld}"""
     else:  # the 404 page: nothing there for a search engine to keep
         meta = '<meta name="robots" content="noindex" />'
@@ -407,7 +507,7 @@ def shell(title, description, canonical, body, og_type="article", image=SHARE_IM
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{esc(title)} · Poetry Codex</title>
+  <title>{esc(title)}{'' if 'Poetry Codex' in title else ' · Poetry Codex'}</title>
   <meta name="description" content="{esc(description)}" />
   {meta}
   <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -423,10 +523,11 @@ def shell(title, description, canonical, body, og_type="article", image=SHARE_IM
       <div class="topbar-inner has-search">
         <a class="tb-brand" href="/"><img src="/coin-68.webp" alt="" width="34" height="34" /><span>Poetry&nbsp;Codex</span></a>
         <nav class="tb-nav">
-          <a href="/#/poems">Poems</a>
-          <a href="/#/poets">Poets</a>
-          <a href="/#/eras">Eras</a>
-          <a href="/#/about">About</a>
+          <a href="/poem/">Poems</a>
+          <a href="/poet/">Poets</a>
+          <a href="/eras/">Eras</a>
+          <a href="/work/">Works</a>
+          <a href="/guide/">Guides</a>
         </nav>
         {SEARCH_FORM}
         <div class="tb-display" role="group" aria-label="Display"><span class="tb-display-l" aria-hidden="true">Display</span><span class="tb-display-opts"><button type="button" class="tb-disp tb-disp-light" onclick="pcSetTheme('light')" aria-label="Light display" title="Light"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.2v2.6M12 19.2v2.6M4.1 4.1l1.85 1.85M18.05 18.05l1.85 1.85M2.2 12h2.6M19.2 12h2.6M4.1 19.9l1.85-1.85M18.05 5.95l1.85-1.85" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button><span class="tb-disp-sep" aria-hidden="true"></span><button type="button" class="tb-disp tb-disp-dark" onclick="pcSetTheme('dark')" aria-label="Dark display" title="Dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button></span></div>
@@ -439,9 +540,10 @@ def shell(title, description, canonical, body, og_type="article", image=SHARE_IM
   <footer class="site-foot">
     <div class="foot-bar">
       <span>© 2026 Poetry Codex. All texts are in the public domain.</span>
-      <span class="foot-privacy"><a href="/">Open the full archive</a> · <a href="/poet/">All poets, earliest first</a> · <a href="/guide/">Study guides</a> · <a href="/blog/">Blog</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="mailto:admin@poetrycodex.com">admin@poetrycodex.com</a></span>
+      <span class="foot-privacy"><a href="/">Open the full archive</a> · <a href="/poem/">Famous poems</a> · <a href="/poet/">All poets, earliest first</a> · <a href="/eras/">Traditions</a> · <a href="/work/">Epics, plays and long works</a> · <a href="/guide/">Study guides</a> · <a href="/glossary/">Glossary</a> · <a href="/blog/">Blog</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="mailto:admin@poetrycodex.com">admin@poetrycodex.com</a></span>
     </div>
   </footer>
+  {PAGE_JS if canonical else ""}
 </body>
 </html>
 """
@@ -456,7 +558,7 @@ def dates_span(poet):
 MORE_BY = 5
 
 
-def more_by(poet, poems, n, author):
+def more_by(poet, poems, n, author, names):
     """Up to MORE_BY links to other poems by the same poet, spread through their list and the
     same on every build (the poems either side are already linked as Previous / Next)."""
     shown = [j for j in range(len(poems)) if live(poems, j)]
@@ -472,30 +574,71 @@ def more_by(poet, poems, n, author):
         q = poems[j]
         lang = text_lang(poet.get("category"), q.get("translator"), q.get("language") or poet.get("language"))
         la = lang_attrs(lang, q["title"], q.get("language") or poet.get("language"))
-        items.append(f'<li><a href="/poem/{poet["slug"]}/{j}/"><span class="pl-title"{la}>{esc(q["title"])}</span></a></li>')
+        items.append(f'<li><a href="/poem/{poet["slug"]}/{j}/"><span class="pl-title"{la}>{esc(names.full(j))}</span></a></li>')
     return (f'<section class="poet-poems more-by"><h2>More by {esc(author)}</h2>'
             f'<ul class="poem-links">{"".join(items)}</ul></section>')
+
+
+def read_notes(*path):
+    """The editors' notes in data/glosses/<path>, [] when the text has none."""
+    notes = load_json("/".join(("glosses",) + path), [])
+    return notes if isinstance(notes, list) else []
+
+
+def note_sources(x):
+    out = []
+    for s in x.get("sources") or []:
+        if s.get("cite"):
+            cite = esc(s["cite"])
+            out.append(f'<a href="{esc(s["url"])}" rel="noopener">{cite}</a>' if s.get("url") else cite)
+    return "; ".join(out)
+
+
+def note_paras(text):
+    return "".join(f"<p>{esc(t.strip())}</p>" for t in re.split(r"\n\s*\n", text or "") if t.strip())
 
 
 def poem_notes_html(slug, n):
     """The editors' study notes on a poem (data/glosses/poems/<slug>/<n>.json), as a plain list
     under the text, so that search engines and readers without scripts see them too."""
-    f = os.path.join(ROOT, "data", "glosses", "poems", slug, f"{n}.json")
-    if not os.path.exists(f):
-        return ""
-    try:
-        notes = json.load(io.open(f, encoding="utf-8"))
-    except Exception:
-        return ""
     items = []
-    for x in notes:
-        src = "; ".join(esc(s.get("cite", "")) for s in (x.get("sources") or []) if s.get("cite"))
+    for x in read_notes("poems", slug, f"{n}.json"):
+        src = note_sources(x)
         items.append(f'<li><p class="sn-head"><strong>{esc(x.get("title", ""))}</strong>'
                      f'{" <span class=sn-ref>" + esc(x.get("ref", "")) + "</span>" if x.get("ref") else ""}</p>'
-                     f'<p>{esc(x.get("body") or x.get("short", ""))}</p>'
+                     f'{note_paras(x.get("body") or x.get("short", ""))}'
                      f'{"<p class=sn-src>" + src + "</p>" if src else ""}</li>')
-    return ('<section class="static-notes"><p class="section-label">Study notes by the editors</p><ol class="sn-list">'
+    if not items:
+        return ""
+    return ('<section class="static-notes"><h2 class="section-label">Study notes by the editors</h2><ol class="sn-list">'
             + "".join(items) + "</ol></section>")
+
+
+def work_notes_html(slug, i, title):
+    """The editors' line notes on a book of a long work (data/glosses/<work>/<i>.json), the same that
+    the app opens from the underlined words. A book of Homer has thirty: each shows its title, its
+    lines and its point, and opens for the full note and its sources."""
+    notes = read_notes(slug, f"{i}.json")
+    if not notes:
+        return ""
+    by_id = {x.get("id"): x for x in notes}
+    items = []
+    for x in notes:
+        ref = f' <span class="sn-ref">{esc(x["ref"])}</span>' if x.get("ref") else ""
+        short = f'<p class="sn-short">{esc(x["short"])}</p>' if x.get("short") else ""
+        greek = f'<p class="sn-greek">{esc(x["greek"])}</p>' if x.get("greek") else ""
+        see = [by_id[k] for k in x.get("see") or [] if k in by_id]
+        see = ('<p class="sn-src">See also: ' + ", ".join(
+            f'<a href="#note-{esc(y["id"])}">{esc(y.get("title", ""))}</a>' for y in see) + "</p>") if see else ""
+        src = note_sources(x)
+        src = f'<p class="sn-src">Sources: {src}</p>' if src else ""
+        full = f'<details><summary>Read the note</summary>{greek}{note_paras(x.get("body"))}{see}{src}</details>' if x.get("body") else ""
+        items.append(f'<li id="note-{esc(x.get("id", ""))}"><p class="sn-head"><strong>{esc(x.get("title", ""))}</strong>{ref}</p>'
+                     f"{short}{full}</li>")
+    n = len(notes)
+    return (f'<section class="static-notes work-notes" id="notes"><h2 class="gd-h">Notes on {esc(title)}</h2>'
+            f'<p class="sn-intro">{n} study note{"" if n == 1 else "s"} by the editors, in the order of the text.</p>'
+            f'<ol class="sn-list">{"".join(items)}</ol></section>')
 
 
 DUP_TARGET = re.compile(r"^(?:([\w-]+)/(\d+)|work:([\w-]+)#(\d+))$")
@@ -506,7 +649,22 @@ def dup_path(value):
     m = DUP_TARGET.match(value or "")
     if not m:
         return None
-    return f"/poem/{m.group(1)}/{m.group(2)}/" if m.group(1) else f"/work/{m.group(3)}/{m.group(4)}/"
+    return f"/poem/{m.group(1)}/{m.group(2)}/" if m.group(1) else part_path(m.group(3), int(m.group(4)))
+
+
+# Works of one part: the text is at /work/<slug>/ itself (main() fills this in from the index).
+ONE_PART = set()
+
+
+def part_path(slug, i):
+    """The address of part i of a work."""
+    return f"/work/{slug}/" if slug in ONE_PART else f"/work/{slug}/{i}/"
+
+
+def current_links(page_html):
+    """Links the editors wrote to /work/<one-part work>/0/, sent straight to the page itself."""
+    return re.sub(r'((?:https://poetrycodex\.com)?/work/([\w-]+)/)0/',
+                  lambda m: m.group(1) if m.group(2) in ONE_PART else m.group(0), page_html)
 
 
 def live(poems, j):
@@ -535,59 +693,142 @@ def redirect_page(path, title, what="text"):
 """
 
 
-def poem_page(poet, poems, n, p):
-    title = p["title"]
-    author = p["author"]
+# ---------- originals and their translations ----------
+# PAIRS: poem id -> the ids of its counterparts, from three files of (original, translation) pairs
+# whose texts were read against each other: data/pairs-verified.json and data/pairs-extra.json
+# (hand-matched), and data/parallel.json, the app's own facing pages (Old English, Hildebrandslied).
+# POEM_INFO: id -> (name, language of the text, translator), for the live poems in them.
+PAIRS = {"orig": {}, "trans": {}}
+PAIR_LANG = {}      # an original's language code when the poem itself does not record it
+POEM_INFO = {}
+LANG_NAMES = {}
+for _name, _code in LANG_CODES.items():
+    LANG_NAMES.setdefault(_code, _name)      # the first name of a code is its usual one
+LANG_NAMES.update({"grc": "Ancient Greek", "la": "Latin", "lzh": "Classical Chinese", "hbo": "Biblical Hebrew",
+                   "ota": "Ottoman Turkish", "ang": "Old English", "frm": "Middle French", "orv": "Old East Slavic"})
+
+
+def load_pairs():
+    rows = [tuple(x) for x in load_json("pairs-verified.json", []) + load_json("pairs-extra.json", [])]
+    for pid, entries in (load_json("parallel.json", {}).get("poems") or {}).items():
+        for e in entries:
+            if e.get("orig") == pid and e.get("with"):
+                rows.append((pid, e["with"]))
+                if e.get("lang"):
+                    PAIR_LANG[pid] = e["lang"]
+    for a, b in dict.fromkeys(rows):
+        PAIRS["orig"].setdefault(a, []).append(b)
+        PAIRS["trans"].setdefault(b, []).append(a)
+
+
+def language_name(code):
+    name = LANG_NAMES.get(code, "")
+    return " ".join(w[:1].upper() + w[1:] for w in name.split())
+
+
+def pair_links(pid):
+    """"English translation: …" on an original, "Original (French): …" on a translation, near the
+    title. Links only: each text keeps its own page."""
+    rows = []
+    for t in PAIRS["orig"].get(pid, []):
+        if t in POEM_INFO:
+            name, lang, translator = POEM_INFO[t]
+            by = translated_by(translator)
+            rows.append(f'<p>English translation: <a href="/poem/{t}/">{esc(name)}</a>{esc(", " + by if by else "")}</p>')
+    for o in PAIRS["trans"].get(pid, []):
+        if o in POEM_INFO:
+            name, lang, _ = POEM_INFO[o]
+            what = language_name(lang)
+            la = lang_attrs(lang, name, what)
+            rows.append(f'<p>Original{esc(f" ({what})" if what and lang != "en" else "")}: '
+                        f'<a href="/poem/{o}/"{la}>{esc(name)}</a></p>')
+    return f'<div class="pair-links">{"".join(rows)}</div>' if rows else ""
+
+
+def poem_lang(poet, p, pid=""):
+    """(language code, the `language` field that lang_attrs wants) of a poem's text."""
+    language = p.get("language") or poet.get("language")
+    if not language and not (p.get("translator") or "").strip() and pid in PAIR_LANG:
+        return PAIR_LANG[pid], None
+    return text_lang(poet.get("category"), p.get("translator"), language), language
+
+
+def poem_page(poet, poems, n, p, names):
     slug = poet["slug"]
+    pid = f"{slug}/{n}"
+    author = p["author"]
+    title, name, line = names.heading(n), names.full(n), names.line(n)
     subj = p.get("primarySubject") or ""
-    lang = text_lang(poet.get("category"), p.get("translator"), p.get("language") or poet.get("language"))
-    lang_attr = lang_attrs(lang, title + " " + (p["text"] or "")[:1000], p.get("language") or poet.get("language"))
-    themes = "".join(
-        f'<span class="theme-tag">{esc(s)}</span>' for s in (p.get("subjects") or [])
-    )
+    lang, language = poem_lang(poet, p, pid)
+    lang_attr = lang_attrs(lang, title + " " + (p["text"] or "")[:1000], language)
+    # The other subjects, as words, not as the app's buttons: a subject's list has no address of its own.
+    themes = ", ".join(esc(s) for s in (p.get("subjects") or []) if s != subj)
     note = (p.get("note") or "").strip()
-    desc_src = note or (p["text"] or "").replace("\n", " ")
-    description = (f"{title} by {author}. " + desc_src)[:300]
+    # The description: the editors' note when it says something ("Ghazal." does not), else the
+    # collection and the opening of the text (which a title with the first line need not repeat).
+    text = tidy(p["text"])
+    what = tidy(p["title"]) if line else name
+    if len(note) >= 50:
+        about = note
+    else:
+        coll = (p.get("collection") or "").strip()
+        about = (f"From {coll.rstrip('.')}. " if coll else "") + text
+    if title == name and "untitled" in p["title"].lower():
+        description = cut(f"A poem by {author}. {about}")
+    else:
+        description = cut(f"{what.rstrip(' .')} by {author}. {about}")
 
     # Previous / Next skip retired poems (dupOf): they are redirects, not poems of this poet.
     pv = next((j for j in range(n - 1, -1, -1) if live(poems, j)), None)
     nx = next((j for j in range(n + 1, len(poems)) if live(poems, j)), None)
-    prev_link = (f'<a class="pn prev" href="/poem/{slug}/{pv}/">← {esc(poems[pv]["title"])}</a>'
+    prev_link = (f'<a class="pn prev" href="/poem/{slug}/{pv}/">← {esc(names.full(pv))}</a>'
                  if pv is not None else '<span></span>')
-    next_link = (f'<a class="pn next" href="/poem/{slug}/{nx}/">{esc(poems[nx]["title"])} →</a>'
+    next_link = (f'<a class="pn next" href="/poem/{slug}/{nx}/">{esc(names.full(nx))} →</a>'
                  if nx is not None else '<span></span>')
+    trail = era_step(poet.get("category")) + [(poet["name"], f"/poet/{slug}/")]
 
     body = f"""    <article class="detail">
+      {crumbs(*trail)}
       <p class="detail-subject">{esc(subj)}</p>
       <h1 class="detail-title"{lang_attr}>{esc(title)}</h1>
+      {f'<p class="detail-first"{lang_attr}>{esc(line)}</p>' if line else ''}
       <p class="detail-author">by <a href="/poet/{slug}/">{esc(author)}</a>{dates_span(poet)}</p>
       {source_line(p)}
-      {('<div class="themes">' + themes + '</div>') if themes else ''}
+      {pair_links(pid)}
+      {f'<p class="also-about">Also about: {themes}</p>' if themes else ''}
+      {TOOLS}
       <hr class="rule">
       {text_block(p["text"], p.get("translator"), lang_attr)}
       {book_source(poem_source(slug, p))}
-      {('<div class="rule-ornament">✦ ✦ ✦</div><p class="section-label">Codex Note</p><p class="note-block">' + esc(note) + '</p>') if note else ''}
+      {('<div class="rule-ornament">✦ ✦ ✦</div><h2 class="section-label">Codex Note</h2><p class="note-block">' + esc(note) + '</p>') if note else ''}
       {poem_notes_html(slug, n)}
+      <nav class="pn-row" aria-label="Previous and next poem">{prev_link}{next_link}</nav>
+      {more_by(poet, poems, n, author, names)}
       {cite_block(author, f"/poem/{slug}/{n}/", title=title, translator=p.get("translator"))}
-      <p class="read-in-archive"><a href="/#/poem/{slug}/{n}">Read this poem with the Codex →</a></p>
-      <nav class="pn-row">{prev_link}{next_link}</nav>
-      {more_by(poet, poems, n, author)}
+      <p class="read-in-archive"><a href="/#/poem/{slug}/{n}">Open in the reader</a> <span>to listen, save it to your shelf or write notes</span></p>
     </article>"""
     canonical = f"{SITE}/poem/{slug}/{n}/"
-    extra = {"about": p["subjects"]} if p.get("subjects") else {}
+    extra = {"additionalType": "https://www.wikidata.org/wiki/Q5185279"}       # "poem": schema.org has no such type
+    if line:
+        extra["alternateName"] = line
+    if p.get("subjects"):
+        extra["about"] = p["subjects"]
     if (p.get("collection") or "").strip():
         extra["isPartOf"] = {"@type": "CreativeWork", "name": p["collection"].strip()}
+    origs = [o for o in PAIRS["trans"].get(pid, []) if o in POEM_INFO]
+    if origs:
+        extra["translationOfWork"] = [{"@type": "CreativeWork", "name": POEM_INFO[o][0], "inLanguage": POEM_INFO[o][1],
+                                       "url": f"{SITE}/poem/{o}/"} for o in origs]
     ld = ld_json(
         creative_work(title, canonical, person(author, slug), p.get("translator"), lang, **extra),
-        breadcrumbs((poet["name"], f"{SITE}/poet/{slug}/"), (title, None)))
-    return shell(f"{title} — {author}", description, canonical, body,
-                 image=share_image(poet), ld=ld)
+        breadcrumbs(*absolute(trail), (name, None)))
+    return shell(f"{name} — {author}", description, canonical, body, image=share_image(poet), ld=ld)
 
 
 def work_lang(w, poet):
     """The language of a work's text for schema.org: the original's for an untranslated work
     (Heliand, Raoul de Cambrai), English for a translation."""
-    return text_lang(poet.get("category"), w.get("translator"), w.get("language") or poet.get("language"))
+    return w.get("lang") or text_lang(poet.get("category"), w.get("translator"), w.get("language") or poet.get("language"))
 
 
 def work_meta(w):
@@ -622,43 +863,71 @@ AGATE_HTML = """
 """
 
 
-def poet_page(poet, poem_list, works):
+def portrait_html(poet):
+    """The poet's portrait beside the biography (the WebP copies of tools/make_webp.py, else the JPEG)."""
+    path = poet.get("portrait")
+    size = path and jpeg_size(os.path.join(ROOT, path))
+    if not size:
+        return ""
+    base = path[:-4]
+    webp = [f"/{base}-{w}.webp {w}w" for w in (320, 640) if os.path.exists(os.path.join(ROOT, f"{base}-{w}.webp"))]
+    source = f'<source type="image/webp" srcset="{", ".join(webp)}" sizes="220px">' if webp else ""
+    credit = f"<figcaption>{esc(poet['credit'])}</figcaption>" if poet.get("credit") else ""
+    return (f'<figure class="poet-portrait"><picture>{source}<img src="/{path}" width="{size[0]}" height="{size[1]}" '
+            f'alt="Portrait of {esc(poet["name"])}"></picture>{credit}</figure>')
+
+
+def poet_page(poet, poem_list, works, names, guides=(), same_as=None):
     name = poet["name"]
     slug = poet["slug"]
     bio = poet.get("bio") or []
     bio = [bio] if isinstance(bio, str) else bio      # one paragraph given as a plain string
     bio = [b for b in bio if b and b.strip()]
     bio_block = "\n".join(f"<p>{bio_html(b)}</p>" for b in bio)
+    guides_block = ""
+    if guides:
+        rows = "".join(f'<li><a href="/guide/{esc(g)}/">{esc(t)}</a>: summary, characters and themes</li>' for g, t in guides)
+        guides_block = f"""
+      <h2 class="section-label">Study guides</h2>
+      <ul class="poet-poems poet-guides">{rows}</ul>"""
     works_block = ""
     if works:
         rows = "\n".join(
             f'<li><a href="/work/{w["slug"]}/">{esc(w["title"])}</a> — {esc(work_meta(w))}</li>'
             for w in works)
         works_block = f"""
-      <p class="section-label">Major Works ({len(works)})</p>
+      <h2 class="section-label" id="works">Major Works ({len(works)})</h2>
       <ol class="poet-poems">
 {rows}
       </ol>"""
     poems_block = ""
-    shown = [(i, p) for i, p in enumerate(poem_list) if not p.get("dupOf")]
+    shown = [i for i, p in enumerate(poem_list) if not p.get("dupOf")]
     if shown:
-        rows = "\n".join(
-            f'<li><a href="/poem/{slug}/{i}/">{esc(p["title"])}</a></li>'
-            for i, p in shown)
+        rows = []
+        for i in shown:
+            p = poem_list[i]
+            lang, language = poem_lang(poet, p, f"{slug}/{i}")
+            rows.append(f'<li><a href="/poem/{slug}/{i}/"{lang_attrs(lang, p["title"], language)}>{esc(names.full(i))}</a></li>')
+        rows = "\n".join(rows)
         poems_block = f"""
-      <p class="section-label">Poems ({len(shown):,})</p>
+      <h2 class="section-label" id="poems">Poems ({len(shown):,})</h2>
       <ol class="poet-poems">
 {rows}
       </ol>"""
+    trail = era_step(poet.get("category"))
+    jump = ('<p class="page-jump"><a href="#works">Major works</a> · <a href="#poems">Poems</a></p>'
+            if works and len(shown) > 20 else "")
     body = f"""    <article class="detail">
-      <p class="detail-subject">{esc(poet.get("category") or "")}</p>
+      {crumbs(*trail)}
       <h1 class="detail-title">{esc(name)}</h1>
       <p class="detail-author">{esc(poet.get("dates") or "")}</p>
+      {jump}
       <hr class="rule">
       <div class="bio">
+{portrait_html(poet)}
 {bio_block}
-      </div>{AGATE_HTML if slug == "homer" else ""}{works_block}{poems_block}
-      <p class="read-in-archive"><a href="/#/poet/{slug}">See {esc(name)} in the full archive →</a></p>
+      </div>{AGATE_HTML if slug == "homer" else ""}{guides_block}{works_block}{poems_block}
+      <p class="read-in-archive"><a href="/#/poet/{slug}">Open {esc(name)} in the reader</a> <span>to search, sort and listen</span></p>
     </article>"""
     if bio:
         desc = plain(bio[0])
@@ -668,21 +937,27 @@ def poet_page(poet, poem_list, works):
     canonical = f"{SITE}/poet/{slug}/"
     who = dict(person(name, slug))
     if bio:
-        who["description"] = desc[:300]
+        who["description"] = cut(desc)
     if poet.get("dates"):
         who["disambiguatingDescription"] = f"{poet.get('category') or 'Poet'} poet, {poet['dates']}"
+        years = re.fullmatch(r"(\d{4})\s*[–-]\s*(\d{4})", poet["dates"].strip())
+        if years:                             # only when both years are certain
+            who["birthDate"], who["deathDate"] = years.groups()
     if poet.get("portrait"):
-        who["image"] = share_image(poet)
-    ld = ld_json({"@type": "ProfilePage", "url": canonical, "mainEntity": who},
-                 breadcrumbs((name, None)))
-    return shell(name, desc[:300], canonical, body, og_type="profile",
+        who["image"] = f"{SITE}/{poet['portrait']}"
+    if same_as:
+        who["sameAs"] = same_as
+    # A plain WebPage about a person: Google keeps ProfilePage for people who belong to the site.
+    ld = ld_json({"@type": "WebPage", "name": name, "url": canonical, "inLanguage": "en", "mainEntity": who},
+                 breadcrumbs(*absolute(trail), (name, None)))
+    return shell(name, cut(desc), canonical, body, og_type="profile",
                  image=share_image(poet), ld=ld)
 
 
 def work_title(w, grouped):
     """Page-title form of a work; translations of the same original say whose they are."""
     names = translator_names(w.get("translator"))
-    return f"{w['title']} — {w['author']}" + (", trans. " + " & ".join(names) if grouped and names else "")
+    return f"{tidy(w['title'])} — {w['author']}" + (", trans. " + " & ".join(names) if grouped and names else "")
 
 
 # "Also in this archive": the other translations of a work, as on the app's part pages
@@ -698,13 +973,27 @@ def tr_label(t):
     return f"{short}’s translation" + (f" ({year.group(1)})" if year else "")
 
 
+def short_translator(t):
+    return re.sub(r"\s*\([^)]*\)\s*$", "", re.sub(r"^trans\.\s*", "", t or "", flags=re.I))
+
+
 def other_translations(w, all_works):
-    if not w.get("workGroup") or not w.get("translator"):
+    """The other versions of a work the archive holds: every other translation of the same original
+    (the app's rule), and also the original itself, or, on the original's page, its translations."""
+    if not w.get("workGroup"):
         return []
-    short = lambda t: re.sub(r"\s*\([^)]*\)\s*$", "", re.sub(r"^trans\.\s*", "", t or "", flags=re.I))
-    mine = short(w["translator"])
-    return [o for o in all_works if o["slug"] != w["slug"] and o.get("workGroup") == w["workGroup"]
-            and o.get("translator") and short(o["translator"]) != mine]
+    mine = short_translator(w.get("translator"))
+    group = [o for o in all_works if o["slug"] != w["slug"] and o.get("workGroup") == w["workGroup"]]
+    return ([o for o in group if not o.get("translator") and (mine or o.get("lang") != w.get("lang"))]
+            + [o for o in group if o.get("translator") and short_translator(o["translator"]) != mine])
+
+
+def version_label(o):
+    """'Samuel Butler’s translation (1898)', or 'The original (Ancient Greek)'."""
+    if o.get("translator"):
+        return tr_label(o["translator"])
+    what = language_name(o.get("lang"))
+    return f"The original ({what})" if what and o.get("lang") != "en" else o["title"]
 
 
 def part_key(t):
@@ -722,100 +1011,207 @@ def matching_part(w, o, i):
 
 
 def also_block(w, others, i=None):
-    """The gold-edged box under the translator line; i is the book on a part page."""
+    """The gold-edged box under the translator line; i is the book on a part page. More than two
+    rows can be folded, and start folded on a phone, where nine of them pushed the text two screens
+    down (22 Dec 2026)."""
     if not others:
         return ""
     rows = []
     for o in others:
         j = -1 if i is None else matching_part(w, o, i)
-        if j >= 0:
-            rows.append(f'<p class="also-row"><a href="/work/{o["slug"]}/{j}/">{esc(tr_label(o["translator"]))}'
-                        f' · {esc(o["sections"][j]["title"])}</a>'
-                        f' <a class="compare-btn" href="/#/work/{w["slug"]}/{i}/with/{o["slug"]}">Compare side by side</a></p>')
+        if j >= 0 and len(o.get("sections") or []) > 1:
+            compare = (f' <a class="compare-btn" href="/#/work/{w["slug"]}/{i}/with/{o["slug"]}">Compare side by side</a>'
+                       if o.get("translator") and w.get("translator") else "")
+            rows.append(f'<p class="also-row"><a href="{part_path(o["slug"], j)}">{esc(version_label(o))}'
+                        f' · {esc(o["sections"][j]["title"])}</a>{compare}</p>')
         else:
-            rows.append(f'<p class="also-row"><a href="/work/{o["slug"]}/">{esc(tr_label(o["translator"]))} →</a></p>')
-    return ('<div class="also-tr">\n        <p class="section-label">Also in this archive</p>\n        '
-            + "\n        ".join(rows) + "\n      </div>")
+            rows.append(f'<p class="also-row"><a href="/work/{o["slug"]}/">{esc(version_label(o))} →</a></p>')
+    inner = "\n        ".join(rows)
+    if len(rows) <= 2:
+        return ('<div class="also-tr">\n        <p class="section-label">Also in this archive</p>\n        '
+                + inner + "\n      </div>")
+    return (f'<details class="also-tr" open><summary class="section-label">Also in this archive: {len(rows)} other versions</summary>\n        '
+            + inner + "\n      </details><script>if(innerWidth<700)document.currentScript.previousElementSibling.open=false</script>")
 
 
-def work_page(w, poet, grouped, others=()):
+# ---------- links from the works to their study guides ----------
+GUIDES = {}          # work slug -> (guide's group, its title, its data): filled in by main()
+
+
+def guide_link(w, i=None, all_works=None):
+    """The link to a work's study guide: on a book's page to that book's own summary, where the
+    guide's parts and this edition's books are the same."""
+    if w["slug"] not in GUIDES:
+        return ""
+    group, title, g = GUIDES[w["slug"]]
+    href, text = f"/guide/{group}/", f"Study guide to {title}: summary, characters and themes"
+    if i is not None and len(w.get("sections") or []) > 1:
+        edition = (all_works or {}).get(g.get("quoteEdition"))
+        j = i
+        if edition and edition["slug"] != w["slug"]:      # another edition: only a book of the same title
+            k = part_key(w["sections"][i]["title"])
+            theirs = edition.get("sections") or []
+            j = next((x for x, s in enumerate(theirs) if k and part_key(s["title"]) == k), None)
+            if j is None and len(theirs) == len(w["sections"]):      # "Liber IV" of twelve, beside "Book IV" of twelve
+                j = i
+        books = g.get("books") or []
+        at = [b for b in books if (b["section"] if b.get("section") is not None else b["n"] - 1) == j]
+        if edition and j is not None and len(at) == 1:
+            b = at[0]
+            href += f"#part-{b['n']}"
+            text = "Study guide: summary and analysis of " + (
+                b["title"] if re.match(r"(Act|Prologue|Epilogue|Scene)\b", b["title"]) else f"{g.get('unit') or 'Book'} {b['n']}, {b['title']}")
+    return f'<p class="work-guide"><a href="{esc(href)}">{esc(text)}&nbsp;→</a></p>'
+
+
+# ---------- schema.org types of the long works ----------
+PLAY = re.compile(r"\b(play|drama|melodrama|tragedy|tragicomedy|comedy|masque|interlude|comic opera|ballad opera|monodrama)\b", re.I)
+
+
+def work_kind(w):
+    return "Play" if PLAY.search(re.sub(r"\([^)]*\)", "", w.get("type") or "")) else "Book"
+
+
+def original_of(w, others):
+    """translationOfWork for a translation whose original is in the archive."""
+    if not w.get("translator"):
+        return {}
+    o = next((o for o in others if not o.get("translator") and o.get("lang") not in (None, "en")), None)
+    return {"translationOfWork": {"@type": work_kind(o), "name": o["title"], "inLanguage": o["lang"],
+                                  "url": f"{SITE}/work/{o['slug']}/"}} if o else {}
+
+
+def work_trail(w, poet):
+    return era_step(poet.get("category")) + [(w["author"], f"/poet/{w['authorSlug']}/")]
+
+
+def work_page(w, poet, grouped, others=(), all_works=None):
     """A long work's contents: what it is, who wrote and translated it, and every part."""
     slug = w["slug"]
     sections = w.get("sections") or []
+    if len(sections) == 1:
+        return section_page(w, poet, grouped, 0, others, all_works)
+    lang_attr = work_lang_attr(w, poet)
     rows = "\n".join(
-        f'<li><a href="/work/{slug}/{i}/"><span class="pl-title">{esc(s["title"])}</span>'
+        f'<li><a href="/work/{slug}/{i}/"><span class="pl-title"{lang_attr}>{esc(s["title"])}</span>'
         f'<span class="pl-sub">{part_size(s.get("text"), w.get("translator"))}</span></a></li>'
         for i, s in enumerate(sections))
-    kind = " · ".join(esc(x) for x in (w.get("type"), w.get("year")) if x)
     parts = f"{len(sections)} part" + ("" if len(sections) == 1 else "s")
-    subtitle = f'<p class="work-subtitle">{esc(w["subtitle"])}</p>' if w.get("subtitle") else ""
-    blurb = f'<p class="note-block">{esc(w["blurb"])}</p>' if w.get("blurb") else ""
+    noted = sum(1 for i in range(len(sections)) if read_notes(slug, f"{i}.json"))
+    noted = f'<p class="page-sub">{"Every part has" if noted == len(sections) else "Some parts have"} study notes by the editors under the text.</p>' if noted else ""
+    trail = work_trail(w, poet)
     body = f"""    <article class="detail work-toc">
-      <p class="detail-subject">{kind}</p>
-      <h1 class="detail-title">{esc(w["title"])}</h1>
-      {subtitle}
-      <p class="detail-author">by <a href="/poet/{w["authorSlug"]}/">{esc(w["author"])}</a></p>
-      {source_line(w)}
+      {crumbs(*trail)}
+      {work_head(w, poet, lang_attr)}
+      {guide_link(w)}
       {also_block(w, others)}
-      {blurb}
+      {work_blurb(w)}
+      {TOOLS}
       <hr class="rule">
-      <p class="section-label">Contents · {parts}</p>
+      <h2 class="section-label">Contents · {parts}</h2>
+      {noted}
       <ul class="poem-links">
 {rows}
       </ul>
-      <p class="read-in-archive"><a href="/#/work/{slug}">Read this work with the Codex →</a></p>
+      <p class="read-in-archive"><a href="/#/work/{slug}">Open in the reader</a> <span>to listen, keep your place and write notes</span></p>
     </article>"""
     tr = translated_by(w.get("translator"))
-    description = (f"Full text of {w['title']} by {w['author']}" + (f", {tr}" if tr else "")
-                   + f", in {parts}. " + (w.get("blurb") or ""))[:300]
+    description = cut(f"Full text of {w['title']} by {w['author']}" + (f", {tr}" if tr else "")
+                      + f", in {parts}. " + (w.get("blurb") or ""))
     canonical = f"{SITE}/work/{slug}/"
     ld = ld_json(
-        creative_work(w["title"], canonical, person(w["author"], w["authorSlug"]),
-                      w.get("translator"), work_lang(w, poet)),
-        breadcrumbs((w["author"], f"{SITE}/poet/{w['authorSlug']}/"), (w["title"], None)))
+        creative_work(w["title"], canonical, person(w["author"], w["authorSlug"]), w.get("translator"),
+                      work_lang(w, poet), kind=work_kind(w), genre=w.get("type") or "Poetry", **original_of(w, others)),
+        breadcrumbs(*absolute(trail), (w["title"], None)))
     return shell(work_title(w, grouped), description, canonical, body,
                  image=share_image(poet), ld=ld)
 
 
-def section_page(w, poet, grouped, i, others=()):
-    """One book, canto or part of a long work, in full."""
+def work_lang_attr(w, poet):
+    language = w.get("language") or poet.get("language")
+    return lang_attrs(work_lang(w, poet), w["title"], None if w.get("translator") else language)
+
+
+def work_head(w, poet, lang_attr):
+    kind = " · ".join(esc(x) for x in (w.get("type"), w.get("year")) if x)
+    subtitle = f'<p class="work-subtitle">{esc(w["subtitle"])}</p>' if w.get("subtitle") else ""
+    return f"""<p class="detail-subject">{kind}</p>
+      <h1 class="detail-title"{lang_attr}>{esc(w["title"])}</h1>
+      {subtitle}
+      <p class="detail-author">by <a href="/poet/{w["authorSlug"]}/">{esc(w["author"])}</a>{dates_span(poet)}</p>
+      {source_line(w)}"""
+
+
+def work_blurb(w):
+    return f'<p class="note-block">{esc(w["blurb"])}</p>' if w.get("blurb") else ""
+
+
+def section_page(w, poet, grouped, i, others=(), all_works=None):
+    """One book, canto or part of a long work, in full; a work of one part has it at /work/<slug>/."""
     slug = w["slug"]
     sections = w["sections"]
     s = sections[i]
     whole = len(sections) == 1
-    prev_link = (f'<a class="pn prev" href="/work/{slug}/{i-1}/">← {esc(sections[i-1]["title"])}</a>'
-                 if i > 0 else '<span></span>')
-    next_link = (f'<a class="pn next" href="/work/{slug}/{i+1}/">{esc(sections[i+1]["title"])} →</a>'
-                 if i < len(sections) - 1 else '<span></span>')
-    kind = " · ".join(esc(x) for x in (w["title"], w.get("year")) if x)
-    body = f"""    <article class="detail">
-      <a class="back" href="/work/{slug}/">← {esc(w["title"])} · Contents</a>
-      <p class="detail-subject">{kind}</p>
-      <h1 class="detail-title">{esc(s["title"])}</h1>
+    path = part_path(slug, i) if not whole else f"/work/{slug}/"
+    lang_attr = work_lang_attr(w, poet)
+    trail = work_trail(w, poet)
+    nav = top_nav = ""
+    if whole:
+        head = f"""{work_head(w, poet, lang_attr)}
+      {guide_link(w)}
+      {also_block(w, others)}
+      {work_blurb(w)}"""
+    else:
+        trail = trail + [(w["title"], f"/work/{slug}/")]
+        prev_link = (f'<a class="pn prev" href="/work/{slug}/{i-1}/">← {esc(sections[i-1]["title"])}</a>'
+                     if i > 0 else '<span></span>')
+        next_link = (f'<a class="pn next" href="/work/{slug}/{i+1}/">{esc(sections[i+1]["title"])} →</a>'
+                     if i < len(sections) - 1 else f'<a class="pn next" href="/poet/{w["authorSlug"]}/">More by {esc(w["author"])} →</a>')
+        nav = f'<nav class="pn-row" aria-label="Previous and next part">{prev_link}{next_link}</nav>'
+        top_nav = nav.replace('class="pn-row"', 'class="pn-row pn-top"').replace("Previous and next part", "Previous and next part, above the text")
+        kind = " · ".join(esc(x) for x in (w["title"], w.get("year")) if x)
+        head = f"""<p class="detail-subject">{kind}</p>
+      <h1 class="detail-title"{lang_attr}>{esc(s["title"])}</h1>
       <p class="detail-author">by <a href="/poet/{w["authorSlug"]}/">{esc(w["author"])}</a>{dates_span(poet)}</p>
       {source_line(w)}
+      {guide_link(w, i, all_works)}
       {also_block(w, others, i)}
+      {top_nav}"""
+    notes = work_notes_html(slug, i, w["title"] if whole else s["title"])
+    to_notes = '<p class="page-jump"><a href="#notes">Study notes on this part ↓</a></p>' if notes else ""
+    body = f"""    <article class="detail">
+      {crumbs(*trail)}
+      {head}
+      {TOOLS}
+      {to_notes}
       <hr class="rule">
-      {text_block(s.get("text"), w.get("translator"))}
+      {text_block(s.get("text"), w.get("translator"), lang_attr)}
       {book_source((sources_of(w["authorSlug"]).get("works") or {}).get(slug))}
-      {cite_block(w["author"], f"/work/{slug}/{i}/", title="" if whole else s["title"], work=w["title"], translator=w.get("translator"))}
-      <p class="read-in-archive"><a href="/#/work/{slug}/{i}">Read this with the Codex →</a></p>
-      <nav class="pn-row">{prev_link}{next_link}</nav>
+      {nav}
+      {notes}
+      {cite_block(w["author"], path, title="" if whole else s["title"], work=w["title"], translator=w.get("translator"))}
+      <p class="read-in-archive"><a href="/#/work/{slug}/{i}">Open in the reader</a> <span>to listen, keep your place and write notes</span></p>
     </article>"""
     tr = translated_by(w.get("translator"))
     lead = w["title"] if whole else f"{w['title']}, {s['title']}"
-    description = (f"{lead}, by {w['author']}" + (f", {tr}" if tr else "") + ". "
-                   + (s.get("text") or "").replace("\n", " "))[:300]
+    if sum(1 for x in sections if x["title"] == s["title"]) > 1:      # Heer Waris Shah has eighty parts headed "Ranjha"
+        lead += f" (part {i + 1})"
+    if whole:
+        description = cut(f"Full text of {lead} by {w['author']}" + (f", {tr}" if tr else "") + ". " + (w.get("blurb") or s.get("text") or ""))
+    else:
+        description = cut(f"{lead}, by {w['author']}" + (f", {tr}" if tr else "") + ". " + (s.get("text") or ""))
     # "Paradise Lost, Book I — John Milton"; a one-part work is "Andreas: full text — …"
-    page_title = (f"{w['title']}: full text" if whole else lead) + work_title(w, grouped)[len(w["title"]):]
-    canonical = f"{SITE}/work/{slug}/{i}/"
-    work_url = f"{SITE}/work/{slug}/"
-    ld = ld_json(
-        creative_work(s["title"], canonical, person(w["author"], w["authorSlug"]),
-                      w.get("translator"), work_lang(w, poet), position=i + 1,
-                      isPartOf={"@type": "CreativeWork", "name": w["title"], "url": work_url}),
-        breadcrumbs((w["author"], f"{SITE}/poet/{w['authorSlug']}/"), (w["title"], work_url),
-                    (s["title"], None)))
+    page_title = (f"{w['title']}: full text" if whole else lead) + work_title(w, grouped)[len(tidy(w["title"])):]
+    canonical = SITE + path
+    author = person(w["author"], w["authorSlug"])
+    if whole:
+        node = creative_work(w["title"], canonical, author, w.get("translator"), work_lang(w, poet),
+                             kind=work_kind(w), genre=w.get("type") or "Poetry", **original_of(w, others))
+    else:
+        node = creative_work(s["title"], canonical, author, w.get("translator"), work_lang(w, poet),
+                             kind="Chapter", genre=w.get("type") or "Poetry", position=i + 1,
+                             isPartOf={"@type": work_kind(w), "name": w["title"], "url": f"{SITE}/work/{slug}/"})
+    ld = ld_json(node, breadcrumbs(*absolute(trail), (w["title"] if whole else s["title"], None)))
     return shell(page_title, description, canonical, body, image=share_image(poet), ld=ld)
 
 
@@ -842,7 +1238,55 @@ def guide_cite(text, bib):
     return "".join(out)
 
 
-def guide_page(g, group):
+def guide_works(g, group, works):
+    """Every edition of the guide's work: the works whose workGroup or slug the guide names."""
+    keys = {group, g.get("work"), g.get("quoteEdition")} - {None}
+    return [w for w in works if w.get("workGroup") in keys or w["slug"] in keys]
+
+
+# The names readers use for a few works whose full titles are long (the page's heading keeps those).
+SHORT_TITLES = {
+    "The Tragedy of Antony and Cleopatra": "Antony and Cleopatra", "The Tragedy of Hamlet, Prince of Denmark": "Hamlet",
+    "The Tragedy of Julius Caesar": "Julius Caesar", "The Tragedy of Macbeth": "Macbeth",
+    "The Tragedy of King Richard the Third": "Richard III", "The Tragedy of Romeo and Juliet": "Romeo and Juliet",
+    "The First Part of King Henry the Fourth": "Henry IV, Part 1", "The Life of King Henry the Fifth": "Henry V",
+    "The Tragical History of Doctor Faustus": "Doctor Faustus", "Twelfth Night; or, What You Will": "Twelfth Night",
+    "Volpone; or, The Fox": "Volpone", "Comus (A Masque Presented at Ludlow Castle)": "Comus", "Fingal (Ossian)": "Fingal",
+    "Livy, History of Rome: Books I–V (the first pentad)": "The History of Rome, Books 1–5",
+}
+
+
+def guide_short(g):
+    return SHORT_TITLES.get(g["title"], g["title"])
+
+
+def guide_name(g):
+    """The Iliad by Homer; no "by" for a poem without a known author (Beowulf, The Song of Roland)."""
+    author, title = (g.get("author") or "").strip(), guide_short(g)
+    if not author or re.match(r"anonymous", author, re.I):
+        return title
+    if re.match(r"attributed to ", author, re.I):
+        return title + ", attributed to " + author[len("attributed to "):]
+    if "(compiler)" in author:
+        return title                       # the Kalevala: collected, not written, by Lönnrot
+    return f"{title} by " + re.sub(r"\s*\([^)]*\)", "", author)
+
+
+def guide_editions(g, editions):
+    """"Read it here": every edition in the archive, the one the guide quotes first."""
+    qe = g.get("quoteEdition")
+    rows = []
+    for w in sorted(editions, key=lambda w: (w["slug"] != qe, bool(w.get("translator")), hub_pages.version_year(w))):
+        mark = ' <span class="ed-note">the text this guide quotes</span>' if w["slug"] == qe and len(editions) > 1 else ""
+        label = version_label(w) if w.get("translator") or w.get("lang") != "en" else w["title"]
+        rows.append(f'<li><a href="/work/{esc(w["slug"])}/">{esc(label)}</a>{mark}</li>')
+    if not rows:
+        return ""
+    return (f'<section class="gd-read-here"><h2 class="section-label">Read {esc(g["title"])} here</h2>'
+            f'<ul class="ed-list">{"".join(rows)}</ul></section>')
+
+
+def guide_page(g, group, editions=(), summary="", category=None):
     bib = {b["id"]: b["text"] for b in g.get("bibliography") or []}
     P = lambda paras: "".join(f"<p>{guide_cite(t, bib)}</p>" for t in (paras or []))
     unit = g.get("unit") or "Book"
@@ -859,7 +1303,7 @@ def guide_page(g, group):
         read = ""
         if qe:
             sec = b.get("section") if b.get("section") is not None else b["n"] - 1
-            read = f'<p class="gd-read"><a href="/work/{esc(qe)}/{sec}/">Read the text</a></p>'
+            read = f'<p class="gd-read"><a href="{esc(part_path(qe, sec))}">Read the text</a></p>'
         lines = f'<p class="gd-lines">{esc(b["lines"])}</p>' if b.get("lines") else ""
         books.append(f'<section id="part-{b["n"]}"><h3 class="gd-h">{esc(unit)} {b["n"]}: {esc(b["title"])}</h3>{lines}'
                      f'<h4 class="gd-h3">Summary</h4>{P(b.get("summary"))}'
@@ -880,14 +1324,20 @@ def guide_page(g, group):
     qs = "".join(f'<li><p>{esc(q["q"])}</p><p class="gd-hint">{guide_cite(q.get("hint", ""), bib)}</p></li>'
                  for q in g.get("questions") or [])
     bibl = "".join(f"<li>{esc(b['text'])}</li>" for b in g.get("bibliography") or [])
-    toc = " · ".join(f'<a href="#{a}">{t}</a>' for a, t in (("overview", "Overview"), ("parts", f"{unit} by {unit.lower()}"),
+    toc = "".join(f'<a href="#{a}">{t}</a>' for a, t in (("overview", "Overview"), ("parts", f"{unit} by {unit.lower()}"),
                      ("characters", "Characters"), ("themes", "Themes"), ("debates", "Critical debates"),
                      ("quotes", "Key passages"), ("questions", "Questions"), ("reading", "Further reading")))
+    author_slug = next((w["authorSlug"] for w in editions), None)
+    by = esc(g.get("author", ""))
+    trail = [("Study guides", "/guide/")]
     body = f"""    <article class="detail gd-page">
+      {crumbs(*trail)}
       <p class="detail-subject">Study guide</p>
       <h1 class="detail-title">{esc(g["title"])}</h1>
-      <p class="detail-author">by {esc(g.get("author", ""))}</p>
-      <p class="read-in-archive"><a href="/#/guide/{esc(group)}">Open the interactive study guide →</a></p>
+      <p class="detail-author">by {f'<a href="/poet/{author_slug}/">{by}</a>' if author_slug else by}</p>
+      {f'<p class="gd-lead">{esc(summary)}</p>' if summary else ""}
+      {guide_editions(g, editions)}
+      {TOOLS}
       <nav class="gd-tabs" aria-label="Contents">{toc}</nav>
       <section id="overview"><h2 class="gd-h">Overview</h2><dl class="gd-glance">{glance}</dl>
       <h3 class="gd-h3">Context</h3>{P(g.get("context"))}<h3 class="gd-h3">Plot overview</h3>{P(g.get("plot"))}</section>
@@ -898,21 +1348,26 @@ def guide_page(g, group):
       <section id="quotes"><h2 class="gd-h">Key passages</h2>{quotes}</section>
       <section id="questions"><h2 class="gd-h">Questions for study</h2><ol class="gd-qs">{qs}</ol></section>
       <section id="reading"><h2 class="gd-h">Further reading</h2><ul class="gd-bib">{bibl}</ul></section>
-      <p class="gd-foot">Written by the Poetry Codex editors. Updated {esc(g.get("updated", ""))}.</p>
+      <p class="read-in-archive"><a href="/#/guide/{esc(group)}">Open this guide in the reader</a> <span>part by part, beside the text</span></p>
+      <p class="gd-foot">Written by the <a href="/about/">Poetry Codex editors</a>. Updated {esc(long_date(g.get("updated", "")))}.</p>
     </article>"""
     canonical = f"{SITE}/guide/{group}/"
-    title = f"{g['title']}: Study Guide"
+    title = guide_name(g) + ": Summary, Characters and Themes"
     first = (g.get("plot") or g.get("context") or [""])[0]
-    import re as _re
-    description = (f"Study guide to {g['title']} by {g.get('author', '')}: summary and analysis of every "
-                   f"{unit.lower()}, characters, themes, critical debates, key passages and further reading. "
-                   + _re.sub(r"\[\[[\w-]+\]\]", "", first))[:300]
-    ld = ld_json({"@type": "LearningResource", "name": title, "url": canonical, "inLanguage": "en",
-                  "learningResourceType": "Study guide", "isAccessibleForFree": True,
-                  "about": {"@type": "CreativeWork", "name": g["title"], "author": {"@type": "Person", "name": g.get("author", "")}},
-                  "publisher": {"@type": "Organization", "name": "Poetry Codex", "url": SITE + "/"}},
-                 breadcrumbs(("Study guides", None), (g["title"], None)))
-    return shell(title, description, canonical, body, ld=ld)
+    description = cut(summary or f"Study guide to {guide_name(g)}: summary and analysis of every {unit.lower()}, characters, "
+                      "themes, critical debates, key passages and further reading. " + re.sub(r"\[\[[\w-]+\]\]", "", first))
+    about = {"@type": work_kind(editions[0]) if editions else "CreativeWork", "name": g["title"],
+             "author": {"@type": "Person", "name": g.get("author", "")}}
+    if editions:
+        about["url"] = f"{SITE}/work/{(g.get('quoteEdition') or editions[0]['slug'])}/"
+    node = {"@type": "LearningResource", "name": title, "description": description, "url": canonical, "inLanguage": "en",
+            "learningResourceType": "Study guide", "isAccessibleForFree": True, "about": about,
+            "author": {"@type": "Organization", "name": "Poetry Codex", "url": SITE + "/about/"},
+            "publisher": {"@type": "Organization", "name": "Poetry Codex", "url": SITE + "/"}}
+    if g.get("updated"):
+        node["dateModified"] = g["updated"]
+    ld = ld_json(node, breadcrumbs(*absolute(trail), (g["title"], None)))
+    return shell(title, description, canonical, body, image=era_image(category), ld=ld)
 
 
 # ---------- the blog: /blog/ and /blog/<slug>/ ----------
@@ -1000,30 +1455,58 @@ def blog_posts():
     return posts
 
 
-def blog_page(post):
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December")
+
+
+def long_date(d):
+    """2026-12-16 -> 16 December 2026 (anything else is left as it is)."""
+    m = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", d or "")
+    return f"{int(m.group(3))} {MONTHS[int(m.group(2)) - 1]} {m.group(1)}" if m else (d or "")
+
+
+def blog_image(post, cat_of):
+    """The share image of the tradition most of an article's links lead to, else the general one."""
+    links = re.findall(r"/(poem|poet|work)/([\w-]+)/", post["body"])
+    cats = [cat_of[kind == "work", slug] for kind, slug in links if (kind == "work", slug) in cat_of]
+    top = max(set(cats), key=cats.count) if cats else None
+    return era_image(top) if top and cats.count(top) * 2 > len(cats) else SHARE_IMAGE
+
+
+ORG = {"@type": "Organization", "name": "Poetry Codex", "url": SITE + "/", "logo": SITE + "/icon-512.png"}
+
+
+def blog_page(post, image=SHARE_IMAGE):
     canonical = f"{SITE}/blog/{post['slug']}/"
+    title, date = post.get("title", ""), post.get("date", "")
+    changed = post.get("updated") or date
+    trail = [("Notes from the Codex", "/blog/")]
     body = f"""    <article class="detail blog-post">
-      <p class="detail-subject"><a href="/blog/">Notes from the Codex</a></p>
-      <h1 class="detail-title">{esc(post.get("title", ""))}</h1>
-      <p class="detail-author">{esc(post.get("author", "The Poetry Codex editors"))} · {esc(post.get("date", ""))}</p>
+      {crumbs(*trail)}
+      <h1 class="detail-title">{esc(title)}</h1>
+      <p class="detail-author"><a href="/about/">{esc(post.get("author", "The Poetry Codex editors"))}</a> · <time datetime="{esc(date)}">{esc(long_date(date))}</time></p>
+      {TOOLS}
       <div class="blog-body">
-{md_html(post["body"])}
+{current_links(md_html(post["body"]))}
       </div>
       <p class="read-in-archive"><a href="/blog/">More notes from the Codex →</a></p>
     </article>"""
-    ld = ld_json({"@type": "BlogPosting", "headline": post.get("title", ""), "description": post.get("description", ""),
-                  "datePublished": post.get("date", ""), "url": canonical, "inLanguage": "en",
-                  "author": {"@type": "Organization", "name": "Poetry Codex"},
-                  "publisher": {"@type": "Organization", "name": "Poetry Codex", "url": SITE + "/"}},
-                 breadcrumbs(("Notes from the Codex", f"{SITE}/blog/"), (post.get("title", ""), None)))
-    return shell(post.get("title", ""), post.get("description", ""), canonical, body, ld=ld)
+    ld = ld_json({"@type": "BlogPosting", "headline": title, "description": post.get("description", ""),
+                  "image": {"@type": "ImageObject", "url": image[0], "width": image[1], "height": image[2]},
+                  "datePublished": date, "dateModified": changed, "url": canonical,
+                  "mainEntityOfPage": canonical, "inLanguage": "en",
+                  "author": {"@type": "Organization", "name": "The Poetry Codex editors", "url": SITE + "/about/"},
+                  "publisher": ORG},
+                 breadcrumbs(*absolute(trail), (title, None)))
+    return shell(title, post.get("description", ""), canonical, body, image=image, ld=ld)
 
 
 def blog_index(posts):
     rows = "\n".join(
         f'<li><a href="/blog/{esc(p["slug"])}/"><span class="pl-title">{esc(p.get("title", ""))}</span>'
-        f'<span class="pl-sub">{esc(p.get("date", ""))} · {esc(p.get("description", ""))}</span></a></li>' for p in posts)
+        f'<span class="pl-sub">{esc(long_date(p.get("date", "")))} · {esc(p.get("description", ""))}</span></a></li>' for p in posts)
     body = f"""    <article class="detail">
+      {crumbs()}
       <p class="detail-subject">The Poetry Codex blog</p>
       <h1 class="detail-title">Notes from the Codex</h1>
       <p class="detail-author">Articles by the editors on reading the world's poetry</p>
@@ -1031,8 +1514,14 @@ def blog_index(posts):
 {rows}
       </ul>
     </article>"""
-    return shell("Notes from the Codex", "Articles by the Poetry Codex editors on reading the world's poetry: translations, epics, poets and how to study them.",
-                 f"{SITE}/blog/", body, og_type="website")
+    description = "Articles by the Poetry Codex editors on reading the world's poetry: translations, epics, poets and how to study them."
+    canonical = f"{SITE}/blog/"
+    ld = ld_json({"@type": "Blog", "name": "Notes from the Codex", "description": description, "url": canonical,
+                  "inLanguage": "en", "publisher": ORG,
+                  "blogPost": [{"@type": "BlogPosting", "headline": p.get("title", ""), "url": f"{SITE}/blog/{p['slug']}/",
+                                "datePublished": p.get("date", "")} for p in posts]},
+                 breadcrumbs(("Notes from the Codex", None)))
+    return shell("Notes from the Codex", description, canonical, body, og_type="website", ld=ld)
 
 
 def not_found_page():
@@ -1098,18 +1587,21 @@ def not_found_page():
         </button>
       </form>
       <nav class="hero-nav" aria-label="Archive">
-        <a href="/#/poems">Poems</a>
-        <a href="/#/poets">Poets</a>
-        <a href="/#/eras">Eras</a>
-        <a href="/#/about">About</a>
+        <a href="/poem/">Poems</a>
+        <a href="/poet/">Poets</a>
+        <a href="/eras/">Eras</a>
+        <a href="/work/">Works</a>
+        <a href="/guide/">Guides</a>
       </nav>
       <p class="nf-instead"><a href="/#/surprise">Or read a poem instead</a></p>
     </article>
     <script>
       (function () {
-        // /poets, /about … typed as paths are meant as the archive's pages of that name.
-        var path = location.pathname.replace(/\/+$/, "").toLowerCase();
-        if (/^\/(poems|poets|eras|about)$/.test(path)) { location.replace("/#" + path); return; }
+        // /poets, /works … typed as paths are meant as the page of that name (the Worker sends the
+        // usual spellings there; this catches the rest, such as /Poets).
+        var to = { poems: "poem", poem: "poem", poets: "poet", poet: "poet", works: "work", work: "work", guides: "guide", guide: "guide",
+          eras: "eras", about: "about", blog: "blog", glossary: "glossary" }[location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase()];
+        if (to && location.pathname !== "/" + to + "/") { location.replace("/" + to + "/"); return; }
         // the quill's little animation: shown finished, and still, to readers who ask for less motion
         var quill = document.querySelector(".nf-quill");
         if (quill && quill.pauseAnimations && matchMedia("(prefers-reduced-motion: reduce)").matches) { quill.pauseAnimations(); quill.setCurrentTime(3.5); }
@@ -1145,12 +1637,66 @@ def works_manifest(works):
     return "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows) + "\n]\n"
 
 
+def prepare(idx):
+    """What the pages say about each other: the names of the famous poems, the pairs of originals and
+    translations, the one-part works, the guides of the works. Returns what main() still needs."""
+    works = idx.get("works") or []
+    ONE_PART.update(w["slug"] for w in works if len(w.get("sections") or []) == 1)
+    famous = load_json("famous.json", {}).get("groups") or []
+    forced = {p["id"] for g in famous for p in g["poems"] if p.get("as")}
+    overrides = load_json("page-titles.json", {})
+    load_pairs()
+    paired = set(PAIRS["orig"]) | set(PAIRS["trans"])
+    by_poet = {}
+    for pid in paired:
+        by_poet.setdefault(pid.rsplit("/", 1)[0], []).append(int(pid.rsplit("/", 1)[1]))
+    cats = {p["slug"]: p.get("category") for p in idx["poets"]}
+    for slug, ns in by_poet.items():
+        d = load_json(f"poets/{slug}.json", {})
+        poems = d.get("poems") or []
+        names = Names(slug, poems, overrides, forced)
+        for n in ns:
+            if live(poems, n):
+                p = poems[n]
+                lang, _ = poem_lang({"category": cats.get(slug), "language": d.get("language")}, p, f"{slug}/{n}")
+                POEM_INFO[f"{slug}/{n}"] = (names.full(n), lang, p.get("translator"))
+    # The language of each work's text, for "The original (Latin)" and translationOfWork.
+    poet_language = {}
+    for w in works:
+        a = w["authorSlug"]
+        if a not in poet_language:
+            poet_language[a] = load_json(f"poets/{a}.json", {}).get("language")
+        own = load_json(f"works/{w['slug']}.json", {}).get("language")
+        # "Andreas (Old English)" records its language only in its title.
+        said = re.search(r"\(([A-Z][\w ]+?)(?: text)?\)\s*$", w["title"])
+        said = said.group(1) if said and not w.get("translator") and lang_code(said.group(1)) else None
+        tail = re.search(r"-(grc|orv)$", w["slug"])           # Digenis Akritis, the Lay of Igor
+        said = said or (tail.group(1) if tail and not w.get("translator") else None)
+        w["lang"] = text_lang(cats.get(a), w.get("translator"), own or poet_language[a] or said)
+    guides = []
+    gdir = os.path.join(ROOT, "data", "guides")
+    for f in sorted(os.listdir(gdir)) if os.path.isdir(gdir) else []:
+        if f.endswith(".json"):
+            guides.append((f[:-5], load_json("guides/" + f, {})))
+    for group, g in guides:
+        for w in guide_works(g, group, works):
+            GUIDES.setdefault(w["slug"], (group, guide_short(g), g))
+    return famous, forced, overrides, guides
+
+
 def main():
     idx = json.load(io.open(os.path.join(ROOT, "data", "index.json"), encoding="utf-8"))
+    famous, forced, overrides, guides = prepare(idx)
+    wikidata = load_json("wikidata.json", {})     # {poet slug: {"wikidata": "Q…", "wikipedia": "https://…"}}
+    summaries = load_json("guide-summaries.json", {})   # {guide: its opening paragraph}
+    all_works = {w["slug"]: w for w in idx.get("works") or []}
 
     # Rebuild from scratch so a removed poem's page does not linger.
-    for d in ("poem", "poet", "work", "guide", "blog"):
+    for d in ("poem", "poet", "work", "guide", "blog", "about", "glossary"):
         shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
+    for d in os.listdir(os.path.join(ROOT, "eras")) if os.path.isdir(os.path.join(ROOT, "eras")) else []:
+        if os.path.isdir(os.path.join(ROOT, "eras", d)):       # the pages; the images beside them stay
+            shutil.rmtree(os.path.join(ROOT, "eras", d))
 
     works_by_poet = {}
     for w in idx.get("works") or []:
@@ -1162,11 +1708,9 @@ def main():
 
     POET_ROWS = []
     # Only the home page and the generated pages are listed: hash routes are not crawlable.
-    # No <lastmod>: every build would stamp all of them "today", and a date that always
-    # changes is one search engines learn to ignore.
-    urls = [f"{SITE}/", f"{SITE}/poet/"]
+    maps = Sitemaps()
     poem_count = poet_count = work_count = section_count = 0
-    titles = {}   # live poem id -> title (for the redirect pages of retired poems)
+    titles = {}   # live poem id -> what lists call it (for redirect pages and the hubs)
 
     for poet_stub in idx["poets"]:
         slug = poet_stub["slug"]
@@ -1178,28 +1722,36 @@ def main():
             poems = pdata.get("poems") or []
             poet_language = pdata.get("language")
         works = works_by_poet.get(slug, [])
+        names = Names(slug, poems, overrides, forced)
         for n, p in enumerate(poems):
             if not p.get("dupOf"):
-                titles[f"{slug}/{n}"] = p["title"]
+                titles[f"{slug}/{n}"] = names.full(n)
         if not any(not p.get("dupOf") for p in poems) and not works:
             continue
 
         poet = {
             "slug": slug, "name": poet_stub["name"], "dates": poet_stub.get("dates"),
             "category": poet_stub.get("category"), "bio": poet_stub.get("bio") or [],
-            "portrait": poet_stub.get("portrait"), "language": poet_language,
+            "portrait": poet_stub.get("portrait"), "credit": poet_stub.get("credit"), "language": poet_language,
         }
         POET_ROWS.append({"slug": slug, "name": poet["name"], "dates": poet.get("dates")})
-        write(os.path.join(ROOT, "poet", slug, "index.html"), poet_page(poet, poems, works))
-        urls.append(f"{SITE}/poet/{slug}/")
+        wd = wikidata.get(slug) or {}
+        same_as = ([f"https://www.wikidata.org/wiki/{wd['wikidata']}"] if wd.get("wikidata") else []) + (
+            [wd["wikipedia"]] if wd.get("wikipedia") else [])
+        poet_guides = list(dict.fromkeys(GUIDES[w["slug"]][:2] for w in works if w["slug"] in GUIDES))
+        write(os.path.join(ROOT, "poet", slug, "index.html"),
+              poet_page(poet, poems, works, names, poet_guides, same_as))
+        maps.add("poets", f"/poet/{slug}/", poet["name"], poet["dates"], poet["bio"], poet["portrait"],
+                 [w["title"] for w in works], [p["title"] for p in poems if not p.get("dupOf")])
         poet_count += 1
 
         for n, p in enumerate(poems):
             if p.get("dupOf"):
                 continue          # a redirect page is written below, and no sitemap entry
             write(os.path.join(ROOT, "poem", slug, str(n), "index.html"),
-                  poem_page(poet, poems, n, p))
-            urls.append(f"{SITE}/poem/{slug}/{n}/")
+                  poem_page(poet, poems, n, p, names))
+            maps.add("poems", f"/poem/{slug}/{n}/", p["title"], p["author"], p["text"], p.get("translator"),
+                     p.get("collection"), p.get("note"), read_notes("poems", slug, f"{n}.json"))
             poem_count += 1
 
         for stub in works:
@@ -1207,20 +1759,28 @@ def main():
             if not os.path.exists(wf):
                 continue
             w = json.load(io.open(wf, encoding="utf-8"))
+            w["lang"] = stub["lang"]
             grouped = group_size.get(w.get("workGroup"), 0) > 1
             others = other_translations(stub, idx.get("works") or [])
-            write(os.path.join(ROOT, "work", w["slug"], "index.html"), work_page(w, poet, grouped, others))
-            urls.append(f"{SITE}/work/{w['slug']}/")
+            sections = w.get("sections") or []
+            write(os.path.join(ROOT, "work", w["slug"], "index.html"), work_page(w, poet, grouped, others, all_works))
+            what = (w["title"], w.get("subtitle"), w["author"], w.get("translator"), w.get("blurb"))
             work_count += 1
-            for i in range(len(w.get("sections") or [])):
+            if len(sections) == 1:        # the text is on that page; its old address leads there
+                maps.add("works", f"/work/{w['slug']}/", *what, sections[0].get("text"), read_notes(w["slug"], "0.json"))
+                write(os.path.join(ROOT, "work", w["slug"], "0", "index.html"),
+                      redirect_page(f"/work/{w['slug']}/", tidy(w["title"])))
+                continue
+            maps.add("works", f"/work/{w['slug']}/", *what, [s["title"] for s in sections])
+            for i, s in enumerate(sections):
                 write(os.path.join(ROOT, "work", w["slug"], str(i), "index.html"),
-                      section_page(w, poet, grouped, i, others))
-                urls.append(f"{SITE}/work/{w['slug']}/{i}/")
+                      section_page(w, poet, grouped, i, others, all_works))
+                maps.add("sections", f"/work/{w['slug']}/{i}/", w["title"], s["title"], s.get("text"), w.get("translator"),
+                         read_notes(w["slug"], f"{i}.json"))
                 section_count += 1
     write(os.path.join(ROOT, "work", "works.json"), works_manifest(idx.get("works") or []))
 
     # Retired poems and merged poets: a redirect page at the old address, not in the sitemap.
-    works_by_slug = {w["slug"]: w for w in idx.get("works") or []}
     redirect_count = 0
     for pid, target in (idx.get("retired") or {}).items():
         path = dup_path(target)
@@ -1228,7 +1788,7 @@ def main():
             continue                       # verify_split.py reports a malformed dupOf
         if target.startswith("work:"):
             wslug, i = target[5:].split("#")
-            w, i = works_by_slug.get(wslug) or {}, int(i)
+            w, i = all_works.get(wslug) or {}, int(i)
             secs = w.get("sections") or []
             title = (w.get("title", "") + (" · " + secs[i]["title"] if i < len(secs) else "")) if w else ""
         else:
@@ -1242,60 +1802,40 @@ def main():
               redirect_page(f"/poet/{into}/", (poets_by_slug.get(into) or {}).get("name", ""), "poet"))
         redirect_count += 1
 
-    guide_count = 0
-    guides = []   # (group, guide) for the /guide/ hub and llms.txt
-    gdir = os.path.join(ROOT, "data", "guides")
-    for f in sorted(os.listdir(gdir)) if os.path.isdir(gdir) else []:
-        if f.endswith(".json"):
-            group = f[:-5]
-            g = json.load(io.open(os.path.join(gdir, f), encoding="utf-8"))
-            write(os.path.join(ROOT, "guide", group, "index.html"), guide_page(g, group))
-            urls.append(f"{SITE}/guide/{group}/")
-            guides.append((group, g))
-            guide_count += 1
     guide_sets = guide_groups(guides, idx)
+    guide_cat = {group: cat for cat, items in guide_sets for group, _ in items}
+    maps.add("core", "/", idx.get("count"), len(all_works), [g for g, _ in guides])
+    maps.add("core", "/poet/", [p["name"] for p in POET_ROWS])
+    maps.add("core", "/guide/", [(c, [g for g, _ in items]) for c, items in guide_sets])
+    for group, g in guides:
+        write(os.path.join(ROOT, "guide", group, "index.html"),
+              guide_page(g, group, guide_works(g, group, idx.get("works") or []), summaries.get(group, ""), guide_cat.get(group)))
+        maps.add("core", f"/guide/{group}/", {k: v for k, v in g.items() if k != "updated"}, summaries.get(group, ""))
     write(os.path.join(ROOT, "guide", "index.html"), guide_hub_page(guide_sets))
-    urls.insert(2, f"{SITE}/guide/")
-    print(f"study guides: {guide_count} pages + the /guide/ hub")
+    print(f"study guides: {len(guides)} pages + the /guide/ hub")
     posts = blog_posts()
     if posts:
+        cat_of = {(False, p["slug"]): p.get("category") for p in idx["poets"]}
+        cat_of.update({(True, w["slug"]): cat_of.get((False, w["authorSlug"])) for w in idx.get("works") or []})
         write(os.path.join(ROOT, "blog", "index.html"), blog_index(posts))
-        urls.append(f"{SITE}/blog/")
+        maps.add("core", "/blog/", [p["slug"] for p in posts])
         for post in posts:
-            write(os.path.join(ROOT, "blog", post["slug"], "index.html"), blog_page(post))
-            urls.append(f"{SITE}/blog/{post['slug']}/")
+            write(os.path.join(ROOT, "blog", post["slug"], "index.html"), blog_page(post, blog_image(post, cat_of)))
+            maps.add("core", f"/blog/{post['slug']}/", post.get("title"), post.get("description"), post["body"])
     print(f"blog: {len(posts)} posts")
 
-    # Child sitemaps of 25,000 URLs (the limit is 50,000) behind one index, so Google reads
-    # the whole site in a handful of fetches (at 1,000 a file it had read 9 of ~137 in two weeks).
-    CHUNK = 25000
-    chunks = [urls[i:i + CHUNK] for i in range(0, len(urls), CHUNK)]
-    for old in [f for f in os.listdir(ROOT) if f.startswith("sitemap-") and f.endswith(".xml")]:
-        os.remove(os.path.join(ROOT, old))
-    NL = chr(10)
-    for n, chunk in enumerate(chunks, 1):
-        body = ['<?xml version="1.0" encoding="UTF-8"?>',
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-        for u in chunk:
-            body.append("  <url><loc>" + esc(u) + "</loc></url>")
-        body.append("</urlset>")
-        write(os.path.join(ROOT, "sitemap-" + str(n) + ".xml"), NL.join(body) + NL)
-    index = ['<?xml version="1.0" encoding="UTF-8"?>',
-             '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for n in range(1, len(chunks) + 1):
-        index.append("  <sitemap><loc>" + SITE + "/sitemap-" + str(n) + ".xml</loc></sitemap>")
-    index.append("</sitemapindex>")
-    write(os.path.join(ROOT, "sitemap.xml"), NL.join(index) + NL)
     write_poet_hub(POET_ROWS)
+    hub_pages.build(sys.modules[__name__], idx, famous, guide_sets, titles, posts, maps)
     write(os.path.join(ROOT, "404.html"), not_found_page())
     write_llms_txt(idx, guide_sets, posts)
     update_home_meta(idx)
-    print("sitemap index: " + str(len(chunks)) + " child sitemaps")
+    files, urls, dated = maps.write(ROOT, write, esc)
+    print(f"sitemap index: {files} child sitemaps, {dated} addresses with a date of change")
 
     print(f"poet pages: {poet_count}")
     print(f"poem pages: {poem_count}")
     print(f"work pages: {work_count} (+ {section_count} sections)")
-    print(f"sitemap urls: {len(urls)}")
+    print(f"sitemap urls: {urls}")
     print(f"redirect pages (retired poems, merged poets): {redirect_count}")
 
 
@@ -1312,6 +1852,7 @@ def poet_hub_page(poets):
     description = ("Every poet in the Poetry Codex, from the oldest songs and epics to the early "
                    "twentieth century, in order of time. Each name opens the poet's page of poems and works.")
     body = f"""    <article class="detail poet-hub">
+      {crumbs()}
       <p class="detail-subject">The poets of the Codex</p>
       <h1 class="detail-title">{title}</h1>
       <p class="page-sub">{esc(description)}</p>
@@ -1349,8 +1890,7 @@ def guide_groups(guides, idx):
     works = idx.get("works") or []
     sets = {}
     for group, g in guides:
-        keys = {group, g.get("work"), g.get("quoteEdition")}
-        w = next((w for w in works if w.get("workGroup") in keys or w["slug"] in keys), None)
+        w = next(iter(guide_works(g, group, works)), None)
         cat = (cat_of.get(w["authorSlug"]) if w else None) or "Other works"
         sets.setdefault(cat, []).append((group, g))
     order = category_order()
@@ -1379,6 +1919,7 @@ def guide_hub_page(guide_sets):
                    "every book, characters, themes, critical debates, key passages, questions and a scholarly "
                    "bibliography, written by the editors.")
     body = f"""    <article class="detail guide-hub">
+      {crumbs()}
       <p class="detail-subject">Reading the great works</p>
       <h1 class="detail-title">{title}</h1>
       <p class="page-sub">{esc(description)}</p>
@@ -1412,15 +1953,19 @@ def llms_txt(idx, guide_sets, posts):
          f"poetry in the public domain. It holds {held} and the great epics in their classic translations, from "
          f"Gilgamesh, Homer and the Mahabharata to the early twentieth century, with the ancient sources of "
          f"Greece and Rome in prose and verse, and study guides and line-by-line study notes written by its "
-         f"editors. Every text is reproduced in full and is in the public domain; translations were published "
+         f"editors. Every text is in the public domain; translations were published "
          f"before 1931 and name their translator. The editors' guides and notes are original.",
          "", "## What is here", "",
          f"- Poems: {SITE}/poem/<poet>/<n>/ (one page per poem, with its source, translator and date)",
          f"- Poets: {SITE}/poet/<poet>/ (biography and list of works); every poet, earliest first: {SITE}/poet/",
-         f"- Long works and epics, with every book or canto on its own page: {SITE}/work/<work>/",
+         f"- Famous poems, chosen by the editors: {SITE}/poem/",
+         f"- Traditions, from the Ancient Near East to the moderns, each with an introduction: {SITE}/eras/",
+         f"- Long works and epics, with every book or canto on its own page: {SITE}/work/<work>/; all of them by kind: {SITE}/work/",
          f"- Study guides (summary and analysis of every book, characters, themes, critical debates, key passages, "
          f"questions and a scholarly bibliography): {SITE}/guide/",
+         f"- Glossary of poetic terms, each defined and shown in poems from the archive: {SITE}/glossary/",
          f"- Articles by the editors: {SITE}/blog/",
+         f"- About the archive, its texts and its editors: {SITE}/about/",
          f"- Sitemap of all pages: {SITE}/sitemap.xml",
          "", "## Study guides", "", f"All guides on one page: {SITE}/guide/"]
     for cat, items in guide_sets:
@@ -1469,14 +2014,15 @@ def write_llms_txt(idx, guide_sets, posts):
     print("llms.txt: " + str(text.count("\n")) + " lines")
 
 def update_home_meta(idx):
-    """Keep the poem count in index.html's description and link-preview tags current
-    (rounded down to the thousand below a multiple of 5,000; never a count of poets)."""
-    n = idx.get("count") or len(idx.get("poems", []))
-    shown = f"{(n // 5000) * 5000:,}"
-    desc = (f"A free reading archive of poetry in the public domain: more than {shown} poems, from Homer "
+    """Keep the counts in index.html current: its description, its link preview and its schema.org
+    description (poems rounded down to the thousand, long works to the hundred; never a count of
+    poets), and the "Explore" links between their two comments (hub_pages.explore_block)."""
+    poems = f"{(idx.get('count') or len(idx.get('poems', []))) // 1000 * 1000:,}"
+    works = f"{len(idx.get('works') or []) // 100 * 100:,}"
+    desc = (f"A free reading archive of poetry in the public domain: more than {poems} poems, from Homer "
             "and Anglo-Saxon verse to the early twentieth century, with the great epics, ancient histories "
             "and plays, study guides and line notes.")
-    og = (f"More than {shown} poems, from Homer and Anglo-Saxon verse to the early twentieth century. "
+    og = (f"More than {poems} poems, from Homer and Anglo-Saxon verse to the early twentieth century. "
           "Every text in the public domain, with study guides, line notes and the great epics in many translations.")
     path = os.path.join(ROOT, "index.html")
     with open(path, encoding="utf-8", newline="") as f:
@@ -1484,10 +2030,18 @@ def update_home_meta(idx):
     new = re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + html.escape(desc, quote=True) + m.group(2), old, count=1)
     for prop in ("og:description", "twitter:description"):
         new = re.sub(r'(<meta (?:property|name)="' + prop + r'" content=")[^"]*(")', lambda m: m.group(1) + html.escape(og, quote=True) + m.group(2), new, count=1)
+    new = re.sub(r"more than [\d,]+ poems and [\d,]+ long works", f"more than {poems} poems and {works} long works", new)
+    nl = "\r\n" if "\r\n" in old else "\n"
+    block = hub_pages.explore_block().replace("\n", nl)
+    new, found = re.subn(r"(<!-- explore:start[^>]*-->).*?(<!-- explore:end -->)",
+                         lambda m: m.group(1) + nl + block + nl + "  " + m.group(2), new, flags=re.S)
+    if not found:
+        sys.exit("index.html has lost the explore:start / explore:end comments")
     if new != old:
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(new)
-    print("index.html meta: more than " + shown + " poems")
+    print(f"index.html: more than {poems} poems, {works} long works; the Explore links")
+
 
 if __name__ == "__main__":
     main()

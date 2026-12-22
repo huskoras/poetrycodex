@@ -8,6 +8,7 @@
 //   /poem/keats/0    -> 301 to /poem/keats/0/ (when that folder has an index.html)
 //   anything missing -> 404.html with status 404
 //   www.poetrycodex.com/... -> 301 to poetrycodex.com/...
+//   /poems, /poets, /works, /guides -> 301 to the hub pages /poem/, /poet/, /work/, /guide/
 //   /api/...         -> reader accounts (src/accounts.js), from the D1 database
 // Responses are kept in Cloudflare's edge cache, so most visits never reach R2; a publish shows
 // everywhere within CACHE_SECONDS (EDGE_PAGE_SECONDS for the poem, poet and work pages).
@@ -35,7 +36,9 @@ const TYPES = {
 
 // Crawlers of SEO tools and bulk scrapers: no use to readers or search, many thousands of reads.
 const REFUSED_BOTS = /AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|DataForSeoBot|BLEXBot|MegaIndex|serpstatbot|Barkrowler|Bytespider|ImagesiftBot|SeekportBot|Seekport|ZoominfoBot|Timpibot|omgili|Scrapy|python-requests|Go-http-client|AwarioBot|magpie-crawler/i;
-const PAGE_DIRS = /^\/(poem|poet|work|guide|blog|eras|poets|privacy|terms)\//;
+const PAGE_DIRS = /^\/(poem|poet|work|guide|blog|eras|about|glossary|poets|privacy|terms)\//;
+// The hubs under the names readers try first. (poets/ holds the portraits; it has no page of its own.)
+const HUB_NAMES = { poems: "poem", poets: "poet", works: "work", guides: "guide" };
 
 function keyFor(pathname) {
   let p;
@@ -84,8 +87,12 @@ async function serve(env, key, request, url, status = 200) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.hostname.startsWith("www.")) {
-      url.hostname = url.hostname.slice(4);
+    // One address per page: www and plain http both move to https://poetrycodex.com (22 Dec
+    // 2026: http:// answered 200, so search engines saw two copies of every page). The
+    // workers.dev and local test addresses are left alone.
+    if (url.hostname.startsWith("www.") || (url.protocol === "http:" && url.hostname === "poetrycodex.com")) {
+      url.hostname = url.hostname.replace(/^www\./, "");
+      url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
     // Reader accounts (src/accounts.js): never cached, never served from R2.
@@ -95,6 +102,11 @@ export default {
         return new Response(JSON.stringify({ error: "server error" }), { status: 500,
           headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
       }
+    }
+    const hub = (url.pathname.match(/^\/([a-z]+)\/?$/) || [])[1];
+    if (hub && Object.hasOwn(HUB_NAMES, hub)) {
+      url.pathname = `/${HUB_NAMES[hub]}/`;
+      return Response.redirect(url.toString(), 301);
     }
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });

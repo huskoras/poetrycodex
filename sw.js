@@ -2,6 +2,8 @@
 // kept last time, then refreshes it quietly in the background.
 //
 //   pages (HTML)             network first; the kept copy if the network is slow (3 s) or down
+//                            (the home page, index.html, stands in for "/" only: under another
+//                            address its styles.css and app.js would not be found)
 //   app.js, styles.css (?v=) kept until the ?v= number changes (index.html bumps it)
 //   data/l/, data/s/         not touched (lists and the search index: many small files)
 //   data/*.json, images      the kept copy at once, refreshed in the background
@@ -11,7 +13,7 @@
 //   anything else (other sites)  not touched
 //
 // Raise VERSION to throw every kept copy away (a broken file cached by mistake).
-const VERSION = "pc-2";
+const VERSION = "pc-3";
 // "index.html" only (not "./" as well, the same page twice): the offline fallback below uses it.
 const SHELL = ["index.html", "data/home.json", "coin-68.webp", "archive-248.webp", "lyre-248.webp"];
 
@@ -45,7 +47,9 @@ function staleWhileRevalidate(req) {
 function networkFirst(req) {
   return new Promise((resolve) => {
     let done = false;
-    const fallback = () => caches.match(req).then((hit) => hit || caches.match("index.html"));
+    const path = new URL(req.url).pathname;
+    const isApp = path === "/" || path === "/index.html";      // every app route is "/#/..."
+    const fallback = () => caches.match(req).then((hit) => hit || (isApp ? caches.match("index.html") : undefined));
     const timer = setTimeout(() => {
       fallback().then((hit) => { if (hit && !done) { done = true; resolve(hit); } });
     }, 3000);

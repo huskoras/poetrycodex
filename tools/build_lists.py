@@ -88,7 +88,8 @@ def sort_key(title):
     """sortKey() in app.js (without "A", "An", "The" and leading marks), plus a fold for
     accents (Intl.Collator("en") ignores them first). Unlike app.js it keeps a title in Greek,
     Cyrillic, Arabic or Chinese whole (only marks that are not letters or digits go), so those
-    file after the Latin titles by their own letters instead of all first."""
+    file after the Latin titles by their own letters instead of all first. Titles that begin
+    with a number come after every letter, and titles with no word at all ("A ***", "∞") last."""
     s = title.lower()
     s = re.sub(r"^[\"'“‘]*(a|an|the)\s+", "", s)
     k = 0
@@ -96,7 +97,9 @@ def sort_key(title):
         k += 1
     s = s[k:].strip()
     f = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
-    return (f.casefold(), s)
+    f = f.casefold()
+    rank = 3 if not f else 2 if not f[0].isalpha() else 0 if unicodedata.name(f[0], "").startswith("LATIN") else 1
+    return (rank, f, s)
 
 
 def clip(ex):

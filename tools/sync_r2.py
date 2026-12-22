@@ -59,7 +59,7 @@ def rclone_env():
 TOP_FILES = {"index.html", "404.html", "llms.txt", "app.js", "styles.css", "robots.txt", "site.webmanifest", "sw.js",
              "1dbcd8556ca3a8a6560514858a13f04c.txt"}   # the IndexNow key (tools/indexnow.py)
 TOP_EXT = (".png", ".webp", ".ico", ".jpg", ".svg")
-DIRS = ("data/", "fonts/", "poem/", "poet/", "work/", "guide/", "blog/", "poets/", "eras/", ".well-known/", "privacy/", "terms/")
+DIRS = ("data/", "fonts/", "poem/", "poet/", "work/", "guide/", "blog/", "about/", "glossary/", "poets/", "eras/", "og/", ".well-known/", "privacy/", "terms/")
 
 
 def published(path):
