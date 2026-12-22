@@ -28,7 +28,7 @@ const VERSIONED_SECONDS = 31536000; // app.js?v=N / styles.css?v=N: a year, immu
                                     // every edit, and scripts/publish.sh refuses a publish that forgets to)
 // Part of every edge cache key. Change it (and deploy) after a publish that rewrites the pages,
 // so the edge forgets its day-old copies at once instead of serving them until they expire.
-const EDGE_EPOCH = "2026-12-22";
+const EDGE_EPOCH = "2026-12-22b";
 const TYPES = {
   html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8",
   json: "application/json; charset=utf-8", xml: "application/xml; charset=utf-8", txt: "text/plain; charset=utf-8",

@@ -803,6 +803,7 @@ def poem_page(poet, poems, n, p, names):
       {('<div class="rule-ornament">✦ ✦ ✦</div><h2 class="section-label">Codex Note</h2><p class="note-block">' + esc(note) + '</p>') if note else ''}
       {poem_notes_html(slug, n)}
       <nav class="pn-row" aria-label="Previous and next poem">{prev_link}{next_link}</nav>
+      {mention_block(f"/poem/{slug}/{n}/")}
       {more_by(poet, poems, n, author, names)}
       {cite_block(author, f"/poem/{slug}/{n}/", title=title, translator=p.get("translator"))}
       <p class="read-in-archive"><a href="/#/poem/{slug}/{n}">Open in the reader</a> <span>to listen, save it to your shelf or write notes</span></p>
@@ -926,7 +927,7 @@ def poet_page(poet, poem_list, works, names, guides=(), same_as=None):
       <div class="bio">
 {portrait_html(poet)}
 {bio_block}
-      </div>{AGATE_HTML if slug == "homer" else ""}{guides_block}{works_block}{poems_block}
+      </div>{AGATE_HTML if slug == "homer" else ""}{guides_block}{mention_block(f"/poet/{slug}/")}{works_block}{poems_block}
       <p class="read-in-archive"><a href="/#/poet/{slug}">Open {esc(name)} in the reader</a> <span>to search, sort and listen</span></p>
     </article>"""
     if bio:
@@ -1085,6 +1086,11 @@ def work_trail(w, poet):
     return era_step(poet.get("category")) + [(w["author"], f"/poet/{w['authorSlug']}/")]
 
 
+def text_of(w):
+    """"Full text of", unless the note says whole books are missing from the copy."""
+    return "Text of" if "Books omitted" in (w.get("note") or "") else "Full text of"
+
+
 def work_page(w, poet, grouped, others=(), all_works=None):
     """A long work's contents: what it is, who wrote and translated it, and every part."""
     slug = w["slug"]
@@ -1104,6 +1110,7 @@ def work_page(w, poet, grouped, others=(), all_works=None):
       {crumbs(*trail)}
       {work_head(w, poet, lang_attr)}
       {guide_link(w)}
+      {mention_lines(f"/work/{slug}/")}
       {also_block(w, others)}
       {work_blurb(w)}
       {TOOLS}
@@ -1116,7 +1123,7 @@ def work_page(w, poet, grouped, others=(), all_works=None):
       <p class="read-in-archive"><a href="/#/work/{slug}">Open in the reader</a> <span>to listen, keep your place and write notes</span></p>
     </article>"""
     tr = translated_by(w.get("translator"))
-    description = cut(f"Full text of {w['title']} by {w['author']}" + (f", {tr}" if tr else "")
+    description = cut(f"{text_of(w)} {w['title']} by {w['author']}" + (f", {tr}" if tr else "")
                       + f", in {parts}. " + (w.get("blurb") or ""))
     canonical = f"{SITE}/work/{slug}/"
     ld = ld_json(
@@ -1159,6 +1166,7 @@ def section_page(w, poet, grouped, i, others=(), all_works=None):
     if whole:
         head = f"""{work_head(w, poet, lang_attr)}
       {guide_link(w)}
+      {mention_lines(f"/work/{slug}/")}
       {also_block(w, others)}
       {work_blurb(w)}"""
     else:
@@ -1175,6 +1183,7 @@ def section_page(w, poet, grouped, i, others=(), all_works=None):
       <p class="detail-author">by <a href="/poet/{w["authorSlug"]}/">{esc(w["author"])}</a>{dates_span(poet)}</p>
       {source_line(w)}
       {guide_link(w, i, all_works)}
+      {mention_lines(f"/work/{slug}/")}
       {also_block(w, others, i)}
       {top_nav}"""
     notes = work_notes_html(slug, i, w["title"] if whole else s["title"])
@@ -1197,11 +1206,11 @@ def section_page(w, poet, grouped, i, others=(), all_works=None):
     if sum(1 for x in sections if x["title"] == s["title"]) > 1:      # Heer Waris Shah has eighty parts headed "Ranjha"
         lead += f" (part {i + 1})"
     if whole:
-        description = cut(f"Full text of {lead} by {w['author']}" + (f", {tr}" if tr else "") + ". " + (w.get("blurb") or s.get("text") or ""))
+        description = cut(f"{text_of(w)} {lead} by {w['author']}" + (f", {tr}" if tr else "") + ". " + (w.get("blurb") or s.get("text") or ""))
     else:
         description = cut(f"{lead}, by {w['author']}" + (f", {tr}" if tr else "") + ". " + (s.get("text") or ""))
     # "Paradise Lost, Book I — John Milton"; a one-part work is "Andreas: full text — …"
-    page_title = (f"{w['title']}: full text" if whole else lead) + work_title(w, grouped)[len(tidy(w["title"])):]
+    page_title = (f"{w['title']}: full text" if whole and text_of(w).startswith("Full") else lead) + work_title(w, grouped)[len(tidy(w["title"])):]
     canonical = SITE + path
     author = person(w["author"], w["authorSlug"])
     if whole:
@@ -1327,6 +1336,15 @@ def guide_page(g, group, editions=(), summary="", category=None):
     toc = "".join(f'<a href="#{a}">{t}</a>' for a, t in (("overview", "Overview"), ("parts", f"{unit} by {unit.lower()}"),
                      ("characters", "Characters"), ("themes", "Themes"), ("debates", "Critical debates"),
                      ("quotes", "Key passages"), ("questions", "Questions"), ("reading", "Further reading")))
+    jump = ""
+    if len(g.get("books") or []) > 5:
+        jump = (f'<p class="page-jump">{esc(unit)}: '
+                + " · ".join(f'<a href="#part-{b["n"]}">{b["n"]}</a>' for b in g["books"]) + "</p>")
+    about_it = {m[2]: m for path in [f"/guide/{group}/"] + [f"/work/{w['slug']}/" for w in editions]
+                for m in MENTIONS.get(path, [])}
+    about_it = sorted(about_it.values(), key=lambda m: (not set(group.split("-")) & set(m[2].split("-")), m[0], m[2]))
+    read_next = "".join(f'<li><a href="/blog/{m[2]}/">{esc(m[3])}</a></li>' for m in about_it[:3])
+    read_next = f'<h2 class="gd-h">Read next</h2><ul class="gd-bib">{read_next}</ul>' if read_next else ""
     author_slug = next((w["authorSlug"] for w in editions), None)
     by = esc(g.get("author", ""))
     trail = [("Study guides", "/guide/")]
@@ -1341,13 +1359,14 @@ def guide_page(g, group, editions=(), summary="", category=None):
       <nav class="gd-tabs" aria-label="Contents">{toc}</nav>
       <section id="overview"><h2 class="gd-h">Overview</h2><dl class="gd-glance">{glance}</dl>
       <h3 class="gd-h3">Context</h3>{P(g.get("context"))}<h3 class="gd-h3">Plot overview</h3>{P(g.get("plot"))}</section>
-      <section id="parts"><h2 class="gd-h">{esc(unit)} by {esc(unit.lower())}</h2>{"".join(books)}</section>
+      <section id="parts"><h2 class="gd-h">{esc(unit)} by {esc(unit.lower())}</h2>{jump}{"".join(books)}</section>
       <section id="characters"><h2 class="gd-h">Characters</h2>{chars}</section>
       <section id="themes"><h2 class="gd-h">Themes</h2>{themes}<h2 class="gd-h">Motifs</h2>{motifs}<h2 class="gd-h">Symbols</h2>{symbols}</section>
       <section id="debates"><h2 class="gd-h">Critical debates</h2>{debates}</section>
       <section id="quotes"><h2 class="gd-h">Key passages</h2>{quotes}</section>
       <section id="questions"><h2 class="gd-h">Questions for study</h2><ol class="gd-qs">{qs}</ol></section>
       <section id="reading"><h2 class="gd-h">Further reading</h2><ul class="gd-bib">{bibl}</ul></section>
+      {read_next}
       <p class="read-in-archive"><a href="/#/guide/{esc(group)}">Open this guide in the reader</a> <span>part by part, beside the text</span></p>
       <p class="gd-foot">Written by the <a href="/about/">Poetry Codex editors</a>. Updated {esc(long_date(g.get("updated", "")))}.</p>
     </article>"""
@@ -1430,6 +1449,38 @@ def md_html(src):
         para.append(st)
     flush()
     return "\n".join(out)
+
+
+# ---------- links back from the pages to the articles that discuss them ----------
+MENTIONS = {}        # "/work/<slug>/" etc. -> [(links in the article, date, article slug, title)]
+PAGE_LINK = re.compile(r"\]\((?:https://poetrycodex\.com)?(/(?:work|poet|poem|guide)/[\w./-]+?/)(?:#[\w-]*)?\)")
+
+
+def load_mentions(posts):
+    MENTIONS.clear()
+    for post in posts:
+        links = set(PAGE_LINK.findall(post["body"]))
+        for path in links:
+            MENTIONS.setdefault(path, []).append((len(links), post.get("date", ""), post["slug"], post.get("title", "")))
+
+
+def mentions(path, most):
+    """The articles that link to this page, the ones about it first: an article named after it, then
+    the one that links to the fewest pages."""
+    words = {x for x in re.split(r"[/-]", path) if len(x) > 3} - {"work", "poem", "poet", "guide"}
+    found = sorted(MENTIONS.get(path, []), key=lambda m: (not words & set(m[2].split("-")), m[0], m[2]))
+    return [(slug, title) for _, _, slug, title in found[:most]]
+
+
+def mention_lines(path):
+    """Under a work's heading: one quiet line for each of up to two articles."""
+    return "".join(f'<p class="work-guide"><a href="/blog/{slug}/">{esc(title)}&nbsp;→</a></p>'
+                   for slug, title in mentions(path, 2))
+
+
+def mention_block(path):
+    rows = "".join(f'<li><a href="/blog/{slug}/">{esc(title)}</a></li>' for slug, title in mentions(path, 3))
+    return f'<h2 class="section-label">Read next</h2><ul class="poet-poems poet-guides">{rows}</ul>' if rows else ""
 
 
 def blog_posts():
@@ -1706,6 +1757,7 @@ def main():
         if w.get("workGroup"):
             group_size[w["workGroup"]] = group_size.get(w["workGroup"], 0) + 1
 
+    load_mentions(blog_posts())
     POET_ROWS = []
     # Only the home page and the generated pages are listed: hash routes are not crawlable.
     maps = Sitemaps()
