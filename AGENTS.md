@@ -179,6 +179,11 @@ pages (a change to the templates), raise `EDGE_EPOCH` in `site-worker/src/index.
 `wrangler deploy` in `site-worker/`, or readers and crawlers get the old pages until tomorrow.
 The same Worker sends plain http and www to `https://poetrycodex.com` (301).
 
+Upload cost: a template change in `build_pages.py`, even one blank line (an empty slot such as
+`{mention_block(...)}` still leaves one), rewrites every page of that type (about 220,000 for poems).
+Leave that blank line alone, and before publishing a template change check how many files the build
+changes. R2 allows 1,000,000 writes a month free.
+
 **Shards (fast poem pages, 15 Oct 2026):** `tools/build_shards.py` cuts every poet into
 files of 50 poems (`data/c/<poet>/<k>.json`) and every work into one file per section
 (`data/ws/<work>/<i>.json`). `app.js` draws a poem page or a work-section page from its shard
