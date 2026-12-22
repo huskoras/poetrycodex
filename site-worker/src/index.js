@@ -26,6 +26,9 @@ const EDGE_PAGE_SECONDS = 86400;    // poem/, poet/, work/ ... pages at the edge
 const NOT_FOUND_SECONDS = 3600;     // a 404 at the edge, so probes for missing files do not read R2 again
 const VERSIONED_SECONDS = 31536000; // app.js?v=N / styles.css?v=N: a year, immutable (index.html bumps N on
                                     // every edit, and scripts/publish.sh refuses a publish that forgets to)
+// Part of every edge cache key. Change it (and deploy) after a publish that rewrites the pages,
+// so the edge forgets its day-old copies at once instead of serving them until they expire.
+const EDGE_EPOCH = "2026-12-22";
 const TYPES = {
   html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8",
   json: "application/json; charset=utf-8", xml: "application/xml; charset=utf-8", txt: "text/plain; charset=utf-8",
@@ -120,6 +123,7 @@ export default {
     const ckUrl = new URL(url.toString());
     const v = ckUrl.searchParams.get("v");
     ckUrl.search = v && /^\/(app\.js|styles\.css)$/.test(ckUrl.pathname) ? `?v=${encodeURIComponent(v)}` : "";
+    ckUrl.searchParams.set("edge", EDGE_EPOCH);
     const cacheKey = new Request(ckUrl.toString(), { method: "GET" });
     const hit = await cache.match(cacheKey);
     if (hit) {

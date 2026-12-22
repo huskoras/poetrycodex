@@ -174,6 +174,11 @@ by him with `tools/save_r2_keys.ps1`; never put a key in the repo or in chat). G
 master copy, and the way back: comment out the routes in `site-worker/wrangler.toml` and
 `wrangler deploy` (the DNS records still point at GitHub Pages).
 
+The edge keeps poem, poet, work and hub pages for a day. After a publish that rewrites the
+pages (a change to the templates), raise `EDGE_EPOCH` in `site-worker/src/index.js` and run
+`wrangler deploy` in `site-worker/`, or readers and crawlers get the old pages until tomorrow.
+The same Worker sends plain http and www to `https://poetrycodex.com` (301).
+
 **Shards (fast poem pages, 15 Oct 2026):** `tools/build_shards.py` cuts every poet into
 files of 50 poems (`data/c/<poet>/<k>.json`) and every work into one file per section
 (`data/ws/<work>/<i>.json`). `app.js` draws a poem page or a work-section page from its shard
